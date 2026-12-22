@@ -1,0 +1,1556 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> [转]你值得拥有 —— 25 个 Linux 性能监控工具 | liuzheng's blog </title> <meta name="author" content="liuzheng "> <meta name="description" content=""> <meta name="keywords" content="jekyll, blog, liuzheng"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://ilz.me/blog/2015/linux_system_moniter/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> liuzheng's blog </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">[转]你值得拥有 —— 25 个 Linux 性能监控工具</h1> <p class="post-meta"> Created on March 25, 2015 </p> <p class="post-tags"> <a href="/blog/2015"> <i class="fa-solid fa-calendar fa-sm"></i> 2015 </a>   ·   <a href="/blog/tag/linux"> <i class="fa-solid fa-hashtag fa-sm"></i> Linux</a>   <a href="/blog/tag/%E6%80%A7%E8%83%BD%E7%9B%91%E6%8E%A7%E5%B7%A5%E5%85%B7"> <i class="fa-solid fa-hashtag fa-sm"></i> 性能监控工具</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <p>原文：https://linoxide.com/monitoring-2/linux-performance-monitoring-tools/作者： Adrian Dinu</p> <p>译文：LCTT https://linux.cn/article-4481-1.html 译者： andyxue</p> <p>一段时间以来，我们在网上向读者介绍了如何为Linux以及类Linux操作系统配置多种不同的性能监控工具。在这篇文章中我们将罗列一系列使用最频繁的性能监控工具，并对介绍到的每一个工具提供了相应的简介链接，大致将其划分为两类，基于命令行的和提供图形化接口的。</p> <h1 id="基于命令行的性能监控工具">基于命令行的性能监控工具</h1> <h2 id="1-dstat---多类型资源统计工具">1. <a href="https://linux.cn/article-3215-1.html" rel="external nofollow noopener" target="_blank">dstat</a> - 多类型资源统计工具</h2> <p>该命令整合了<code class="language-plaintext highlighter-rouge">vmstat</code>，<code class="language-plaintext highlighter-rouge">iostat</code>和<code class="language-plaintext highlighter-rouge">ifstat</code>三种命令。同时增加了新的特性和功能可以让你能及时看到各种的资源使用情况，从而能够使你对比和整合不同的资源使用情况。通过不同颜色和区块布局的界面帮助你能够更加清晰容易的获取信息。它也支持将信息数据导出到cvs格式文件中，从而用其他应用程序打开，或者导入到数据库中。你可以用该命令来监控cpu，内存和网络状态随着时间的变化。</p> <p><img src="/assets/imgs/000431dj4t4bckobrkt7uc.png" alt=""></p> <p>##　2. <a href="https://linoxide.com/monitoring-2/guide-using-linux-atop/" rel="external nofollow noopener" target="_blank">atop</a> - 相比top更好的ASCII码体验 这个使用ASCII码显示方式的命令行工具是一个显示所有进程活动的性能监控工具。它可以展示每日的系统日志以进行长期的进程活动分析，并高亮显示过载的系统使用资源。它包含了CPU，内存，交换空间，磁盘和网络层的度量指标。所有这些功能只需在终端运行atop即可。</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># atop
+</code></pre></div></div> <p>当然你也可以使用交互界面来显示数据并进行排序。 <img src="/assets/imgs/000433occszd5tslddtd17.jpg" alt=""></p> <h2 id="3-nmon---类unix系统的性能监控">3. <a href="https://linoxide.com/monitoring-2/install-nmon-monitor-linux-performance/" rel="external nofollow noopener" target="_blank">Nmon</a> - 类Unix系统的性能监控</h2> <p>Nmon是Nigel’s Monitor缩写，它最早开发用来作为AIX的系统监控工具。如果使用在线模式，可以使用光标键在屏幕上操作实时显示在终端上的监控信息。使用捕捉模式能够将数据保存为CSV格式，方便进一步的处理和图形化展示。 <img src="/assets/imgs/000435apz51c1p00njpkjp.png" alt=""></p> <h2 id="4-slabtop---显示内核slab缓存信息">4. <a href="https://linux.cn/article-3702-1.html" rel="external nofollow noopener" target="_blank">slabtop</a> - 显示内核slab缓存信息</h2> <p>这个应用能够显示缓存分配器是如何管理Linux内核中缓存的不同类型的对象。这个命令类似于top命令，区别是它的重点是实时显示内核slab缓存信息。它能够显示按照不同排序条件来排序显示缓存列表。它同时也能够显示一个slab层信息的统计信息的题头。举例如下：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># slabtop --sort=a
+# slabtop -s b
+# slabtop -s c
+# slabtop -s l
+# slabtop -s v
+# slabtop -s n
+# slabtop -s o
+</code></pre></div></div> <h2 id="5-sar---性能监控和瓶颈检查">5. sar - 性能监控和瓶颈检查</h2> <p>sar 命令可以将操作系统上所选的累积活动计数器内容信息输出到标准输出上。其基于计数值和时间间隔参数的审计系统，会按照指定的时间间隔输出指定次数的监控信息。如果时间间隔参数为设置为0，那么<a href="https://linoxide.com/linux-command/linux-system-performance-monitoring-using-sar-command/" rel="external nofollow noopener" target="_blank">sar命令将会显示系统从开机到当时时刻的平均统计信息</a>。有用的命令如下：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># sar -u 2 3
+# sar -u -f /var/log/sa/sa05
+# sar -P ALL 1 1
+# sar -r 1 3
+# sar -W 1 3
+</code></pre></div></div> <h2 id="6-saidar---简单的统计监控工具">6. Saidar - 简单的统计监控工具</h2> <p>Saidar是一个简单且轻量的系统信息监控工具。虽然它无法提供大多性能报表，但是它能够通过一个简单明了的方式显示最有用的系统运行状况数据。你可以很容易地看到<a href="https://linoxide.com/monitoring-2/monitor-linux-saidar-tool/" rel="external nofollow noopener" target="_blank">运行时间、平均负载、CPU、内存、进程、磁盘和网络接口</a>统计信息。</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usage: saidar [-d delay] [-c] [-v] [-h]
+ 
+-d 设置更新时间（秒）
+-c 彩色显示
+-v 显示版本号
+-h 显示本帮助
+</code></pre></div></div> <p><img src="/assets/imgs/000448zcv6s2ewass6y2sr.png" alt=""></p> <h2 id="7-top---经典的linux任务管理工具">7. top - 经典的Linux任务管理工具</h2> <p>作为一个广为人知的Linux工具，top是大多数的类Unix操作系统任务管理器。它可以显示当前正在运行的进程的列表，用户可以按照不同的条件对该列表进行排序。它主要显示了系统进程对CPU和内存的使用状况。top可以快速检查是哪个或哪几个进程挂起了你的系统。你可以在<a href="https://linux.cn/article-2352-1.html" rel="external nofollow noopener" target="_blank">这里</a>看到top使用的例子。 你可以在终端输入top来运行它并进入到交互模式：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>交互模式的一些快捷操作:
+ 
+    全局命令: &lt;回车/空格&gt; ?, =, A, B, d, G, h, I, k, q, r, s, W, Z
+    统计区的命令: l, m, t, 1
+    任务区的命令：
+         外观: b, x, y, z 内容: c, f, H, o, S, u 大小: #, i, n 排序: &lt;, &gt;, F, O, R
+    色彩方案: &lt;Ret&gt;, a, B, b, H, M, q, S, T, w, z, 0 - 7
+    窗口命令:  -, _, =, +, A, a, G, g, w
+</code></pre></div></div> <p><img src="/assets/imgs/000450pqrrixr0u6uqdyx5.png" alt=""></p> <h2 id="8-sysdig---系统进程的高级视图">8. Sysdig - 系统进程的高级视图</h2> <p>Sysdig是一个能够让系统管理员和开发人员以前所未有方式洞察其系统行为的监控工具。其开发团队希望改善系统级的监控方式，通过提供关于存储，进程，网络和内存子系统的统一有序以及粒度可见的方式来进行错误排查，并可以创建系统活动记录文件以便你可以在任何时间轻松分析。</p> <p>简单例子:</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># sysdig proc.name=vim
+# sysdig -p"%proc.name %fd.name" "evt.type=accept and proc.name!=httpd"
+# sysdig evt.type=chdir and user.name=root
+# sysdig -l
+# sysdig -L
+# sysdig -c topprocs_net
+# sysdig -c fdcount_by fd.sport "evt.type=accept"
+# sysdig -p"%proc.name %fd.name" "evt.type=accept and proc.name!=httpd"
+# sysdig -c topprocs_file
+# sysdig -c fdcount_by proc.name "fd.type=file"
+# sysdig -p "%12user.name %6proc.pid %12proc.name %3fd.num %fd.typechar %fd.name" evt.type=open
+# sysdig -c topprocs_cpu
+# sysdig -c topprocs_cpu evt.cpu=0
+# sysdig -p"%evt.arg.path" "evt.type=chdir and user.name=root"
+# sysdig evt.type=open and fd.name contains /etc
+</code></pre></div></div> <p><img src="/assets/imgs/000452i0j23a421ej2d4ra.jpg" alt=""> 更多的信息参考：<a href="https://linux.cn/article-4341-1.html" rel="external nofollow noopener" target="_blank">如何利用sysdig改善系统层次的监控和错误排查</a>。</p> <h2 id="9-netstat---显示开放的端口和连接">9. netstat - 显示开放的端口和连接</h2> <p>它是Linux管理员使用来显示各种网络信息的工具，如查看什么端口开放和什么网络连接已经建立以及何种进程运行在该连接之上。同时它也显示了不同程序间打开的Unix套接字的信息。作为大多数Linux发行版本的一部分，netstat的许多命令在<a href="https://linux.cn/article-2434-1.html" rel="external nofollow noopener" target="_blank">netstat和它的不同输出</a>中有详细的描述。最为常用的如下：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ netstat | head -20
+$ netstat -r
+$ netstat -rC
+$ netstat -i
+$ netstat -ie
+$ netstat -s
+$ netstat -g
+$ netstat -tapn
+</code></pre></div></div> <h2 id="10-tcpdump---洞察网络封包">10. tcpdump - 洞察网络封包</h2> <p>tcpdump可以用来查看网络连接的封包内容。它显示了传输过程中封包内容的各种信息。为了使得输出信息更为有用，它允许使用者通过不同的过滤器获取自己想要的信息。可以参照的例子如下：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># tcpdump -i eth0 not port 22
+# tcpdump -c 10 -i eth0
+# tcpdump -ni eth0 -c 10 not port 22
+# tcpdump -w aloft.cap -s 0
+# tcpdump -r aloft.cap
+# tcpdump -i eth0 dst port 80
+</code></pre></div></div> <p>更多的信息可以在<a href="https://linoxide.com/linux-how-to/network-traffic-capture-tcp-dump-command/" rel="external nofollow noopener" target="_blank">使用topdump捕捉包</a>中找到详细描述。</p> <h2 id="11-vmstat---虚拟内存统计信息">11. <a href="https://linux.cn/article-2472-1.html" rel="external nofollow noopener" target="_blank">vmstat</a> - 虚拟内存统计信息</h2> <p>vmstat是虚拟内存(virtual memory statistics)的缩写，作为一个内存监控工具，它收集和显示关于内存，进程，终端和分页和I/O阻塞的概括信息。作为一个开源程序，它可以在大部分Linux发行版本中找到，包括Solaris和FreeBSD。它用来诊断大部分的内存性能问题和其他相关问题。</p> <p><img src="/assets/imgs/000453x3hrktig73zt9fsf.png" alt=""></p> <h2 id="12-free---内存统计信息">12. free - 内存统计信息</h2> <p>free是另一个能够在终端中显示内存和交换空间使用的命令行工具。由于它的简易，它经常用于快速查看内存使用或者是应用于不同的脚本和应用程序中。在这里你可以看到<a href="https://linux.cn/article-2443-1.html" rel="external nofollow noopener" target="_blank">这个小程序的许多应用</a>。几乎所有的系统管理员日常都会用这个工具。:-)</p> <p><img src="/assets/imgs/000455wojyy7crisw3eepe.png" alt=""></p> <h2 id="13-htop---更加友好的top">13. Htop - 更加友好的top</h2> <p>Htop基本上是一个top改善版本，它能够以更加多彩的方式显示更多的统计信息，同时允许你采用不同的方式进行排序，它提供了一个用户友好的接口。</p> <p><img src="/assets/imgs/000456g3niaizsslnbx4eb.png" alt=""> 更多的信息参考我们的文章：“<a href="https://linux.cn/article-3141-1.html" rel="external nofollow noopener" target="_blank">关于htop和top的比较</a>”。</p> <h2 id="14-ss---网络管理的现代替代品">14. ss - 网络管理的现代替代品</h2> <p>ss是iproute2包的一部分。iproute2是用来替代一整套标准的Unix网络工具组件，它曾经用来完成<a href="https://linux.cn/article-4372-1.html" rel="external nofollow noopener" target="_blank">网络接口配置，路由表和管理ARP表</a>任务。ss工具用来记录套接字统计信息，它可以显示类似netstat一样的信息，同时也能显示更多TCP和状态信息。一些例子如下：</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># ss -tnap
+# ss -tnap6
+# ss -tnap
+# ss -s
+# ss -tn -o state established -p
+</code></pre></div></div> <h2 id="15-lsof---列表显示打开的文件">15. lsof - 列表显示打开的文件</h2> <p>lsof命令，意为“list open files”, 用于在许多类Unix系统中显示所有打开的文件及打开它们的进程。在大部分Linux发行版和其他类Linux操作系统中系统管理员用它来检查不同的进程打开了哪些文件。</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># lsof +p process_id
+# lsof | less
+# lsof –u username
+# lsof /etc/passwd
+# lsof –i TCP:ftp
+# lsof –i TCP:80
+</code></pre></div></div> <p>更多的信息参考我们的文章：<a href="https://linux.cn/article-4099-1.html" rel="external nofollow noopener" target="_blank">lsof 的使用</a>。</p> <h2 id="16-iftop---类似top的了网络连接工具">16. iftop - 类似top的了网络连接工具</h2> <p>iftop是另一个基于网络信息的类似top的程序。它能够显示当前时刻按照带宽使用量或者上传或者下载量排序的网络连接状况。它同时提供了下载文件的预估完成时间。</p> <p><img src="/assets/imgs/000500naesaqcaussysm2y.png" alt=""></p> <p>更多的信息参考<a href="https://linux.cn/article-1843-1.html" rel="external nofollow noopener" target="_blank">Linux流量监控工具：iftop</a>。</p> <h2 id="17-iperf---网络性能工具">17. iperf - 网络性能工具</h2> <p>iperf是一个网络测试工具，能够创建TCP和UDP数据连接并在网络上测量它们的传输性能。它支持调节关于时间，协议和缓冲等不同的参数。对于每一个测试，它会报告带宽，丢包和其他的一些参数。 <img src="/assets/imgs/000511acfi354w6d6i5ccw.png" alt=""> 如果你想用使用这个工具，可以参考这篇文章： <a href="https://linoxide.com/monitoring-2/install-iperf-test-network-speed-bandwidth/" rel="external nofollow noopener" target="_blank">如何安装和使用iperf</a>。</p> <h2 id="18-smem---高级内存报表工具">18. <a href="https://linux.cn/article-4492-1.html" rel="external nofollow noopener" target="_blank">Smem</a> - 高级内存报表工具</h2> <p>Smem是最先进的Linux命令行工具之一，它提供关于系统中已经使用的和共享的实际内存大小，试图提供一个更为可靠的当前内存使用数据。</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ smem -m
+$ smem -m -p | grep firefox
+$ smem -u -p
+$ smem -w -p
+</code></pre></div></div> <h1 id="图形化或基于web的性能工具">图形化或基于Web的性能工具</h1> <h2 id="19-icinga---nagios的社区分支版本">19. Icinga - Nagios的社区分支版本</h2> <p>Icinga是一个开源免费的网络监控程序，作为Nagios的分支，它继承了前者现有的大部分功能，同时基于这些功能又增加了社区用户要求已久的功能和补丁。</p> <p><img src="/assets/imgs/000521idxfbnf76l5nsex5.png" alt=""> 更多信息请参考<a href="https://linoxide.com/monitoring-2/install-configure-icinga-linux/" rel="external nofollow noopener" target="_blank">安装和配置lcinga文章</a>。</p> <h2 id="20-nagios---最为流行的监控工具">20. Nagios - 最为流行的监控工具</h2> <p>作为在Linux上使用最为广泛和最为流行的监控方案，它有一个守护程序用来收集不同进程和远程主机的信息，这些收集到的信息都通过功能强大的web界面进行呈现。 <img src="/assets/imgs/000528oelnr1bqraabaa2s.png" alt=""> 你可以在文章“<a href="https://linux.cn/article-2436-1.html" rel="external nofollow noopener" target="_blank">如何安装nagios</a>”里面找到更多的信息。</p> <h2 id="21-linux-process-explorer---linux下的procexp">21. Linux process explorer - Linux下的procexp</h2> <p>Linux process explorer是一个Linux下的图形化进程浏览工具。它能够显示不同的进程信息，如进程数，TCP/IP连接和每一个进程的性能指标。作为Windows下procexp在Linux的替代品，是由Sysinternals开发的，其目标是比top和ps提供更好用户体验。 <img src="/assets/imgs/000543w6tja0txxv36boil.png" alt=""> 查看 <a href="https://sourceforge.net/projects/procexp/" rel="external nofollow noopener" target="_blank">linux process explorer</a> 的文章获取更多信息。</p> <h2 id="22-collectl---性能监控工具">22. Collectl - 性能监控工具</h2> <p>你可以既可以通过交互的方式使用这个性能监控工具，也可以用它把报表写到磁盘上，并通过web服务器来访问。它以一种易读易管理的格式，显示了CPU，磁盘，内存，网络，网络文件系统，进程，slabs等统计信息。 <img src="/assets/imgs/000544g196111fm1o16n11.png" alt=""> 更多信息请参看<a href="https://linux.cn/article-3154-1.html" rel="external nofollow noopener" target="_blank">Collectl的文章</a>。</p> <h2 id="23-mrtg---经典网络流量监控图形工具">23. MRTG - 经典网络流量监控图形工具</h2> <p>这是一个采用rrdtool的生成图形的流量监控工具。作为最早的提供图形化界面的流量监控工具，它被广泛应用在类Unix的操作系统中。查看我们关于<a href="https://linoxide.com/tools/multi-router-traffic-grapher/" rel="external nofollow noopener" target="_blank">如何使用MRTG</a>的文章获取更多关于安装和配置的信息。</p> <p><img src="/assets/imgs/000545zmsa6a44pr6axka6.png" alt=""></p> <h2 id="24-monit---简单易用的监控工具">24. Monit - 简单易用的监控工具</h2> <p>Monit是一个用来监控进程，系统加载，文件系统和目录文件等的开源的Linux工具。你能够让它自动化维护和修复，也能够在运行错误的情景下执行特定动作或者发邮件报告提醒系统管理员。</p> <p><img src="/assets/imgs/000548kedrqzlo1x8e6qs1.png" alt=""> 如果你想要用这个工具，你可以查看<a href="https://linoxide.com/monitoring-2/monit-linux/" rel="external nofollow noopener" target="_blank">如何使用Monit的文章</a>。</p> <h2 id="25-munin---为服务器提供监控和提醒服务">25. Munin - 为服务器提供监控和提醒服务</h2> <p>作为一个网络资源监控工具，Munin能够帮助分析资源趋势和查看薄弱环节以及导致产生性能问题的原因。开发此软件的团队希望它能够易用和用户体验友好。该软件是用Perl开发的，并采用rrdtool来绘制图形，使用了web界面进行呈现。开发人员推广此应用时声称当前已有500多个监控插件可以“即插即用”。</p> <p><img src="/assets/imgs/000602qsw1fewgu22fo59c.png" alt=""> 更多信息可以在<a href="https://linoxide.com/ubuntu-how-to/install-munin/" rel="external nofollow noopener" target="_blank">关于Munin的文章</a>中找到。</p> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/AI-OPS/">AI 运维</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/hybird-coding/">混合编程历程</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/zhuan-linux-optimize/">[转]linux core optimize</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/airflow-for-operation/">Airflow for Operation</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker-rootfs/">Firecracker 根镜像制作</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker/">Firecracker 学习记录</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/istio-egress/">istio sidecar 出向劫持</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/open-url/">使用自定义浏览器协议启动应用程序</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/mac-router/">Mac 刷路由器固件</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/meizu-R13/">魅族路由器mini pro 修砖帖</a> </li> </ul> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 liuzheng . Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "post-ai-运维",
+        
+          title: "AI 运维",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/AI-OPS/";
+          
+        },
+      },{id: "post-混合编程历程",
+        
+          title: "混合编程历程",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/hybird-coding/";
+          
+        },
+      },{id: "post-转-linux-core-optimize",
+        
+          title: "[转]linux core optimize",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/zhuan-linux-optimize/";
+          
+        },
+      },{id: "post-airflow-for-operation",
+        
+          title: "Airflow for Operation",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/airflow-for-operation/";
+          
+        },
+      },{id: "post-firecracker-根镜像制作",
+        
+          title: "Firecracker 根镜像制作",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker-rootfs/";
+          
+        },
+      },{id: "post-firecracker-学习记录",
+        
+          title: "Firecracker 学习记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker/";
+          
+        },
+      },{id: "post-istio-sidecar-出向劫持",
+        
+          title: "istio sidecar 出向劫持",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/istio-egress/";
+          
+        },
+      },{id: "post-使用自定义浏览器协议启动应用程序",
+        
+          title: "使用自定义浏览器协议启动应用程序",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/open-url/";
+          
+        },
+      },{id: "post-mac-刷路由器固件",
+        
+          title: "Mac 刷路由器固件",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/mac-router/";
+          
+        },
+      },{id: "post-魅族路由器mini-pro-修砖帖",
+        
+          title: "魅族路由器mini pro 修砖帖",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/meizu-R13/";
+          
+        },
+      },{id: "post-终端访问代理系统-2",
+        
+          title: "终端访问代理系统(2)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost-iterm2-rdp/";
+          
+        },
+      },{id: "post-终端访问代理系统-1",
+        
+          title: "终端访问代理系统(1)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost/";
+          
+        },
+      },{id: "post-angular-webpack-bundle-analyzer",
+        
+          title: "Angular webpack-bundle-analyzer",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/angylar-webpack-bundle-analyzer/";
+          
+        },
+      },{id: "post-jumpserver-docker-app",
+        
+          title: "Jumpserver Docker App",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/jumpserver-docker-app/";
+          
+        },
+      },{id: "post-luna",
+        
+          title: "Luna",
+        
+        description: "Jumpserver WebTerminal",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/luna/";
+          
+        },
+      },{id: "post-路由器diy",
+        
+          title: "路由器DIY",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/router/";
+          
+        },
+      },{id: "post-zte-h618b-openwrt-build",
+        
+          title: "ZTE H618B OpenWrt build",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/openwrt/";
+          
+        },
+      },{id: "post-电信天翼网关tewa750超级密码获取",
+        
+          title: "电信天翼网关TEWA750超级密码获取",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/tianyi/";
+          
+        },
+      },{id: "post-突破限制-访问其它go-package中的私有函数",
+        
+          title: "突破限制,访问其它Go package中的私有函数",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/call-private-functions-in-other-packages/";
+          
+        },
+      },{id: "post-make-a-db",
+        
+          title: "Make a db?",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/make-a-db/";
+          
+        },
+      },{id: "post-fxxk-aws-elasticsearch-service",
+        
+          title: "Fxxk AWS Elasticsearch service",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/Fxxk-AWS-Elasticsearch-service/";
+          
+        },
+      },{id: "post-百度网盘大文件下载",
+        
+          title: "百度网盘大文件下载",
+        
+        description: "蛋疼的速度限制",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/BaiduPan/";
+          
+        },
+      },{id: "post-现代运维的坑",
+        
+          title: "现代运维的坑",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/ops/";
+          
+        },
+      },{id: "post-编译golang-给go-get加进度条",
+        
+          title: "编译golang,给go get加进度条",
+        
+        description: "编译golang,给go get加进度条",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/go-make/";
+          
+        },
+      },{id: "post-kindle-dxg恢复出厂设置及刷机装字体",
+        
+          title: "kindle DXG恢复出厂设置及刷机装字体",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/kindle/";
+          
+        },
+      },{id: "post-angular使用总结",
+        
+          title: "Angular使用总结",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/Angular2/";
+          
+        },
+      },{id: "post-android-rom-sign",
+        
+          title: "Android ROM sign",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/android-rom-sign/";
+          
+        },
+      },{id: "post-sqlmap-攻击日志分析及自动化解决想法",
+        
+          title: "sqlmap 攻击日志分析及自动化解决想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/sqlmap-log-analysis/";
+          
+        },
+      },{id: "post-dom-双向绑定",
+        
+          title: "DOM 双向绑定",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/dom-data-binding/";
+          
+        },
+      },{id: "post-转-颈椎病诊治与康复指南-2010-版",
+        
+          title: "[转]颈椎病诊治与康复指南 2010 版",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/cervical-spondylosis/";
+          
+        },
+      },{id: "post-front-end-idea",
+        
+          title: "front-end idea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/front-end-idea/";
+          
+        },
+      },{id: "post-feel-luck",
+        
+          title: "feel luck",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/feel-luck/";
+          
+        },
+      },{id: "post-转-记录bash的操作",
+        
+          title: "[转]记录bash的操作",
+        
+        description: "简单的Linux系统用户操作行为管理方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bash-log-history/";
+          
+        },
+      },{id: "post-chicken-soup",
+        
+          title: "Chicken Soup",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/chicken-soup/";
+          
+        },
+      },{id: "post-mac-docker-manchine-问题",
+        
+          title: "Mac docker-manchine 问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac-docker-manchine/";
+          
+        },
+      },{id: "post-转-kvm-disk-performance-optimization",
+        
+          title: "[转]KVM Disk Performance Optimization",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-disk-performance-optimization/";
+          
+        },
+      },{id: "post-转-桥网络配置",
+        
+          title: "[转]桥网络配置",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-bridge/";
+          
+        },
+      },{id: "post-kvm-vnc-ubuntu",
+        
+          title: "KVM + VNC (ubuntu)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/play-kvm-vnc-ubuntu/";
+          
+        },
+      },{id: "post-一个运维做馒头",
+        
+          title: "一个运维做馒头",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/makesteamedbread/";
+          
+        },
+      },{id: "post-",
+        
+          title: "~",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/";
+          
+        },
+      },{id: "post-转-tools-sqlmap注入工具手册",
+        
+          title: "[转]【tools】SQLMAP注入工具手册",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/sql-injection/";
+          
+        },
+      },{id: "post-mysql-slow-log",
+        
+          title: "mysql slow log",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mysql-slow-log/";
+          
+        },
+      },{id: "post-微软2016年校招探星夏令营第二题-最多约数问题",
+        
+          title: "微软2016年校招探星夏令营第二题：最多约数问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mstest2015july1problem2/";
+          
+        },
+      },{id: "post-activating-a-volume-group",
+        
+          title: "Activating a volume group",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/activating-a-volume-group/";
+          
+        },
+      },{id: "post-leap-second",
+        
+          title: "Leap second",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/leap-second/";
+          
+        },
+      },{id: "post-读后感-怕什么-人生本来就不确定",
+        
+          title: "读后感：《怕什么？人生本来就不确定》",
+        
+        description: "don&#39;t be afriad",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/dont-be-afriad/";
+          
+        },
+      },{id: "post-转-王小波经典语录",
+        
+          title: "[转]王小波经典语录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/wangxiaobo/";
+          
+        },
+      },{id: "post-问男人-man-ssh",
+        
+          title: "问男人 man ssh",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/man-ssh/";
+          
+        },
+      },{id: "post-goagent-docker",
+        
+          title: "goagent+docker",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/goagentdocker/";
+          
+        },
+      },{id: "post-今日vim插件收货",
+        
+          title: "今日vim插件收货",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/vim/";
+          
+        },
+      },{id: "post-转-西红柿遇上鸡蛋-只能-炒-在一起吗",
+        
+          title: "[转]西红柿遇上鸡蛋 只能“炒”在一起吗",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/eggtomato/";
+          
+        },
+      },{id: "post-运维群docker讨论",
+        
+          title: "运维群Docker讨论",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/docker/";
+          
+        },
+      },{id: "post-mac使用",
+        
+          title: "Mac使用",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac/";
+          
+        },
+      },{id: "post-运维群book",
+        
+          title: "运维群book",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/book/";
+          
+        },
+      },{id: "post-nginx-1-9-0-make-小白勿看",
+        
+          title: "Nginx 1.9.0 make（小白勿看）",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/nginx-190-make/";
+          
+        },
+      },{id: "post-我与地坛",
+        
+          title: "我与地坛",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ditan/";
+          
+        },
+      },{id: "post-北京",
+        
+          title: "北京",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/beijing/";
+          
+        },
+      },{id: "post-ansible-开篇",
+        
+          title: "Ansible 开篇",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible1/";
+          
+        },
+      },{id: "post-瞎掰掰",
+        
+          title: "瞎掰掰",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/xia/";
+          
+        },
+      },{id: "post-转-你值得拥有-25-个-linux-性能监控工具",
+        
+          title: "[转]你值得拥有 —— 25 个 Linux 性能监控工具",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/linux_system_moniter/";
+          
+        },
+      },{id: "post-opendrive",
+        
+          title: "OpenDrive",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/opendrive/";
+          
+        },
+      },{id: "post-robotidea",
+        
+          title: "robotIdea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/robotidea/";
+          
+        },
+      },{id: "post-新年的感想和计划",
+        
+          title: "新年的感想和计划",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/newyear/";
+          
+        },
+      },{id: "post-gem-ssl",
+        
+          title: "gem ssl",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/gem-ssl/";
+          
+        },
+      },{id: "post-ansible-inventory",
+        
+          title: "Ansible Inventory",
+        
+        description: "Ansible Inventory",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible-inventory/";
+          
+        },
+      },{id: "post-ubuntu-add-ppa-error",
+        
+          title: "Ubuntu add ppa Error",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ubuntu-add-ppa-error/";
+          
+        },
+      },{id: "post-twitter-面试题-水墙",
+        
+          title: "twitter 面试题，水墙",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/twitter-watter-wall/";
+          
+        },
+      },{id: "post-关于hololens我的想法",
+        
+          title: "关于HoloLens我的想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hololens/";
+          
+        },
+      },{id: "post-使用-gooreplacer-block-ad",
+        
+          title: "使用 gooreplacer block ad",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ad-blok-with-gooreplacer/";
+          
+        },
+      },{id: "post-hadoop-64-fix",
+        
+          title: "Hadoop 64 fix",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hadoop-64-fix/";
+          
+        },
+      },{id: "post-创业的合伙-翻脸-分赃-散伙法则",
+        
+          title: "创业的合伙、翻脸、分赃、散伙法则",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/entrepreneurship/";
+          
+        },
+      },{id: "post-bcm4312网卡安装",
+        
+          title: "BCM4312网卡安装",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bcm4312/";
+          
+        },
+      },{id: "post-hbase-单机运行出的神奇的问题",
+        
+          title: "HBase 单机运行出的神奇的问题",
+        
+        description: "regionserver.HRegionServer: No master found; retry",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hbase-single/";
+          
+        },
+      },{id: "post-转-现在上大学有用吗-看后你就明白了",
+        
+          title: "[转]现在上大学有用吗？看后你就明白了",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/universityusage/";
+          
+        },
+      },{id: "post-centos6-x64-hadoop编译",
+        
+          title: "CentOS6 x64 Hadoop编译",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/centos6_x64_hadoop_warnning/";
+          
+        },
+      },{id: "post-centos6-nginx-502-proxy-pass",
+        
+          title: "CentOS6 Nginx 502 proxy_pass",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-nginx-502-proxy_pass/";
+          
+        },
+      },{id: "post-centos6-安装python2-7-及-pip记录",
+        
+          title: "CentOS6 安装Python2.7 及 pip记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-python-pip/";
+          
+        },
+      },{id: "post-转-centos-5-centos-6下安装axel插件加速yum下载",
+        
+          title: "[转]CentOS 5 centos 6下安装Axel插件加速yum下载",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos/";
+          
+        },
+      },{id: "post-车-四个轮子的-研究",
+        
+          title: "车（四个轮子的！）研究",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/car/";
+          
+        },
+      },{id: "post-转-quic",
+        
+          title: "[转]QUIC",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/quic/";
+          
+        },
+      },{id: "post-实验室集群重装plan",
+        
+          title: "实验室集群重装Plan",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/linux-system-administrator/";
+          
+        },
+      },{id: "post-angular-change-interpolateprovider",
+        
+          title: "Angular change interpolateProvider",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angular-change-interpolateprovider/";
+          
+        },
+      },{id: "post-median-of-two-sorted-arrays",
+        
+          title: "Median of Two Sorted Arrays",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/median-of-two-sorted-arrays/";
+          
+        },
+      },{id: "post-add-two-numbers",
+        
+          title: "Add Two Numbers",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/add-two-numbers/";
+          
+        },
+      },{id: "post-valid-number",
+        
+          title: "Valid Number",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/valid-number/";
+          
+        },
+      },{id: "post-atoi",
+        
+          title: "atoi",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/atoi/";
+          
+        },
+      },{id: "post-two-sum",
+        
+          title: "two sum",
+        
+        description: "two sum",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/two-sum/";
+          
+        },
+      },{id: "post-make-keyboard",
+        
+          title: "make keyboard",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/make-keyboard/";
+          
+        },
+      },{id: "post-你真的会开自动档车吗",
+        
+          title: "你真的会开自动档车吗???",
+        
+        description: "你真的会开自动档车吗???",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/automatic-car/";
+          
+        },
+      },{id: "post-awk-inner-var",
+        
+          title: "awk inner var",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/awk-inner-var/";
+          
+        },
+      },{id: "post-hadoop-with-python-遇到的问题",
+        
+          title: "Hadoop with Python 遇到的问题",
+        
+        description: "Hadoop with Python 遇到的问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/hadoop-with-python-bug/";
+          
+        },
+      },{id: "post-phpmyadmin去除iframe限制",
+        
+          title: "phpmyadmin去除iframe限制",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/phpmyadmin/";
+          
+        },
+      },{id: "post-python-hbase-thrift",
+        
+          title: "Python, Hbase, Thrift",
+        
+        description: "Python, Hbase, Thrift",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/python-hbase-thrift/";
+          
+        },
+      },{id: "post-挂载-smb-盘",
+        
+          title: "挂载 smb 盘",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/daily-shell/";
+          
+        },
+      },{id: "post-某日志处理",
+        
+          title: "某日志处理",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dailyshell/";
+          
+        },
+      },{id: "post-gitwithgoagent",
+        
+          title: "gitWithGoAgent",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitwithgoagent/";
+          
+        },
+      },{id: "post-centos6-升级到-7",
+        
+          title: "CentOS6 升级到 7",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CentOS6upgradeTO7/";
+          
+        },
+      },{id: "post-淘宝前端26个字母",
+        
+          title: "淘宝前端26个字母",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/Taobao26/";
+          
+        },
+      },{id: "post-node-for-windows-install",
+        
+          title: "Node for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/nodejsInstallWin/";
+          
+        },
+      },{id: "post-supermarket",
+        
+          title: "Supermarket",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/SuperMarket/";
+          
+        },
+      },{id: "post-转-各大银行信用卡指南",
+        
+          title: "[转]各大银行信用卡指南",
+        
+        description: "各大银行信用卡指南",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CreditCard/";
+          
+        },
+      },{id: "post-matlab-pagerank小结",
+        
+          title: "MATLAB PageRank小结",
+        
+        description: "MATLAB PageRank",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/MATLAB_PageRank/";
+          
+        },
+      },{id: "post-google突破",
+        
+          title: "Google突破",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fxxkGFW/";
+          
+        },
+      },{id: "post-转-一些教育自己的话",
+        
+          title: "[转]一些教育自己的话",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/goodlife/";
+          
+        },
+      },{id: "post-dell-服务器-sas硬盘热插拔识别问题解决",
+        
+          title: "Dell 服务器 SAS硬盘热插拔识别问题解决",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dellhotdisk/";
+          
+        },
+      },{id: "post-转-关于i2c和spi总线协议",
+        
+          title: "[转]关于I2C和SPI总线协议",
+        
+        description: "关于I2C和SPI总线协议",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/iic&spi/";
+          
+        },
+      },{id: "post-google-html-css-style-guide",
+        
+          title: "Google HTML/CSS Style Guide",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/google-htmlcss-style-guide/";
+          
+        },
+      },{id: "post-玩坏console",
+        
+          title: "玩坏console",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/console/";
+          
+        },
+      },{id: "post-angularjs做网站的一些想法",
+        
+          title: "AngularJS做网站的一些想法",
+        
+        description: "AngularJS",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angularjstip/";
+          
+        },
+      },{id: "post-搜索之道",
+        
+          title: "搜索之道",
+        
+        description: "搜索之道",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/How2Search/";
+          
+        },
+      },{id: "post-apache-config-记录",
+        
+          title: "Apache Config 记录",
+        
+        description: "Apache Config 记录",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/apacheConfig/";
+          
+        },
+      },{id: "post-转-network-manager的l2tp-vpn插件-可选支持ipsec",
+        
+          title: "[转]Network manager的L2TP VPN插件，可选支持IPSec",
+        
+        description: "Network manager的L2TP VPN插件，可选支持IPSec",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ubuntu-l2tp/";
+          
+        },
+      },{id: "post-windows-和-linux共存时时间不一致",
+        
+          title: "Windows 和 Linux共存时时间不一致",
+        
+        description: "Windows Linux 时时间不一致 相差8小时",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/winluxtimezone/";
+          
+        },
+      },{id: "post-git设置goagent代理",
+        
+          title: "Git设置goagent代理",
+        
+        description: "Git设置goagent代理",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitproxy/";
+          
+        },
+      },{id: "post-win7-修复-mbr",
+        
+          title: "Win7 修复 MBR",
+        
+        description: "Win7 修复 MBR",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fixmbr/";
+          
+        },
+      },{id: "post-虾仁松花菜",
+        
+          title: "虾仁松花菜",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/xrshc/";
+          
+        },
+      },{id: "post-转-送给准备结婚拍结婚照一些建议",
+        
+          title: "[转]送给准备结婚拍结婚照一些建议",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/merriagekey/";
+          
+        },
+      },{id: "post-转-孩子9歲前-父母別做的7件事",
+        
+          title: "[转]孩子9歲前 父母別做的7件事",
+        
+        description: "孩子9歲前 父母別做的7件事",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ParantsCantDo/";
+          
+        },
+      },{id: "post-ruby-for-windows-install",
+        
+          title: "Ruby for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ruby/";
+          
+        },
+      },{id: "post-第一篇博文",
+        
+          title: "第一篇博文",
+        
+        description: "jekyll初步构建",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/first/";
+          
+        },
+      },{id: "post-gentoo集群架设-3",
+        
+          title: "Gentoo集群架设（3）",
+        
+        description: "Gentoo集群架设（3） 配置buildhost",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster3/";
+          
+        },
+      },{id: "post-gentoo集群架设-2",
+        
+          title: "Gentoo集群架设（2）",
+        
+        description: "Gentoo集群架设（2） 分布式编译emerge",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster2/";
+          
+        },
+      },{id: "post-gentoo集群架设-1",
+        
+          title: "Gentoo集群架设（1）",
+        
+        description: "Gentoo集群架设（1） 安装系统",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster1/";
+          
+        },
+      },{id: "post-转-怎样花两年去面试一个人",
+        
+          title: "[转]怎样花两年去面试一个人",
+        
+        description: "怎样花两年去面试一个人",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2012/audition1/";
+          
+        },
+      },{id: "post-转-利用-zsync-更新已有的-ubuntu-iso-镜像",
+        
+          title: "[转]利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        
+        description: "利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/Zsync3Ubuntu/";
+          
+        },
+      },{id: "post-转-linux中matlab的中文乱码问题",
+        
+          title: "[转]linux中matlab的中文乱码问题",
+        
+        description: "linux中matlab的中文乱码问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/matlabLM/";
+          
+        },
+      },{id: "post-ubuntu-下-maple-乱码解决方案",
+        
+          title: "ubuntu 下 Maple 乱码解决方案",
+        
+        description: "ubuntu 下 Maple 乱码解决方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/mapleLM/";
+          
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%69%75%7A%68%65%6E%67%37%31%32@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/liuzheng", "_blank");
+        },
+      },{
+        id: 'social-x',
+        title: 'X',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://twitter.com/liuzheng", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

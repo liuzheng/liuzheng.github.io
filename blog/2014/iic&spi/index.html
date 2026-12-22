@@ -1,0 +1,1485 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> [转]关于I2C和SPI总线协议 | liuzheng's blog </title> <meta name="author" content="liuzheng "> <meta name="description" content="关于I2C和SPI总线协议"> <meta name="keywords" content="jekyll, blog, liuzheng"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://ilz.me/blog/2014/iic&amp;spi/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> liuzheng's blog </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">[转]关于I2C和SPI总线协议</h1> <p class="post-meta"> Created on May 26, 2014 </p> <p class="post-tags"> <a href="/blog/2014"> <i class="fa-solid fa-calendar fa-sm"></i> 2014 </a>   ·   <a href="/blog/tag/i2c"> <i class="fa-solid fa-hashtag fa-sm"></i> I2C</a>   <a href="/blog/tag/spi"> <i class="fa-solid fa-hashtag fa-sm"></i> SPI</a>   <a href="/blog/tag/%E8%BD%AC"> <i class="fa-solid fa-hashtag fa-sm"></i> 转</a>   ·   <a href="/blog/category/study"> <i class="fa-solid fa-tag fa-sm"></i> study</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <p>转自：<a href="https://blog.csdn.net/ce123_zhouwei/article/details/6878547" rel="external nofollow noopener" target="_blank">https://blog.csdn.net/ce123_zhouwei/article/details/6878547</a></p> <h2 id="iicvs-spi">IICvs SPI</h2> <p>现今，在低端数字通信应用领域，我们随处可见IIC (Inter-Integrated Circuit) 和 SPI (Serial Peripheral Interface)的身影。原因是这两种通信协议非常适合近距离低速芯片间通信。Philips（for IIC）和Motorola（for SPI） 出于不同背景和市场需求制定了这两种标准通信协议。</p> <p>IIC 开发于1982年，当时是为了给电视机内的CPU和外围芯片提供更简易的互联方式。电视机是最早的嵌入式系统之一，而最初的嵌入系统是使用内存映射（memory-mapped I/O）的方式来互联微控制器和外围设备的。要实现内存映射，设备必须并联入微控制器的数据线和地址线，这种方式在连接多个外设时需大量线路和额外地址解码芯片，很不方便并且成本高。</p> <p>为了节省微控制器的引脚和和额外的逻辑芯片，使印刷电路板更简单，成本更低，位于荷兰的Philips实验室开发了 ‘Inter-Integrated Circuit’，IIC 或 IIC ，一种只使用二根线接连所有外围芯片的总线协议。最初的标准定义总线速度为100kbps。经历几次修订，主要是1995年的400kbps，1998的3.4Mbps。</p> <p>有迹象表明，SPI总线首次推出是在1979年，Motorola公司将SPI总线集成在他们第一支改自68000微处理器的微控制器芯片上。SPI总线是微控制器四线的外部总线（相对于内部总线）。与IIC不同，SPI没有明文标准，只是一种事实标准，对通信操作的实现只作一般的抽象描述，芯片厂商与驱动开发者通过data sheets和application notes沟通实现上的细节。</p> <h2 id="spi">SPI</h2> <p>对于有经验的数字电子工程师来说，用SPI互联两支数字设备是相当直观的。SPI是种四根信号线协议（如图）：</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_1318767799jh8h.gif" alt=""></p> <p>§ SCLK: Serial Clock (output from master);</p> <p>§ MOSI; SIMO: Master Output, Slave Input(output from master);</p> <p>§ MISO; SOMI: Master Input, Slave Output(output from slave);</p> <p>§ SS: Slave Select (active low, outputfrom master).</p> <p>SPI是［单主设备（ single-master ）］通信协议，这意味着总线中的只有一支中心设备能发起通信。当SPI主设备想读/写［从设备］时，它首先拉低［从设备］对应的SS线（SS是低电平有效），接着开始发送工作脉冲到时钟线上，在相应的脉冲时间上，［主设备］把信号发到MOSI实现“写”，同时可对MISO采样而实现“读”，如下图：</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_1318767856Pa3S.gif" alt=""></p> <p>SPI有四种操作模式——模式0、模式1、模式2和模式3，它们的区别是定义了在时钟脉冲的哪条边沿转换（toggles）输出信号，哪条边沿采样输入信号，还有时钟脉冲的稳定电平值（就是时钟信号无效时是高还是低）。每种模式由一对参数刻画，它们称为时钟极（clock polarity）CPOL与时钟期（clock phase）CPHA。</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_1318767913pAP2.gif" alt=""></p> <p>［主从设备］必须使用相同的工作参数——SCLK、CPOL 和 CPHA，才能正常工作。如果有多个［从设备］，并且它们使用了不同的工作参数，那么［主设备］必须在读写不同［从设备］间重新配置这些参数。以上SPI总线协议的主要内容。SPI不规定最大传输速率，没有地址方案；SPI也没规定通信应答机制，没有规定流控制规则。事实上，SPI［主设备］甚至并不知道指定的［从设备］是否存在。这些通信控制都得通过SPI协议以外自行实现。例如，要用SPI连接一支［命令-响应控制型］解码芯片，则必须在SPI的基础上实现更高级的通信协议。SPI并不关心物理接口的电气特性，例如信号的标准电压。在最初，大多数SPI应用都是使用间断性时钟脉冲和以字节为单位传输数据的，但现在有很多变种实现了连续性时间脉冲和任意长度的数据帧。</p> <h2 id="iic">IIC</h2> <p>与SPI的单主设备不同，IIC 是多主设备的总线，IIC没有物理的芯片选择信号线，没有仲裁逻辑电路，只使用两条信号线—— ‘serial data’ (SDA) 和 ‘serial clock’ (SCL)。IIC协议规定：</p> <p>§ 第一，每一支IIC设备都有一个唯一的七位设备地址；</p> <p>§ 第二，数据帧大小为8位的字节；</p> <p>§ 第三，数据（帧）中的某些数据位用于控制通信的开始、停止、方向（读写）和应答机制。</p> <p>IIC 数据传输速率有标准模式（100 kbps）、快速模式（400 kbps）和高速模式（3.4 Mbps），另外一些变种实现了低速模式（10 kbps）和快速+模式（1 Mbps）。</p> <p>物理实现上，IIC 总线由两根信号线和一根地线组成。两根信号线都是双向传输的，参考下图。IIC协议标准规定发起通信的设备称为主设备，主设备发起一次通信后，其它设备均为从设备。</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_1318767978iUUi.gif" alt=""></p> <p>IIC 通信过程大概如下。首先，主设备发一个START信号，这个信号就像对所有其它设备喊：请大家注意！然后其它设备开始监听总线以准备接收数据。接着，主设备发送一个7位设备地址加一位的读写操作的数据帧。当所设备接收数据后，比对地址自己是否目标设备。如果比对不符，设备进入等待状态，等待STOP信号的来临；如果比对相符，设备会发送一个应答信号——ACKNOWLEDGE作回应。</p> <p>当主设备收到应答后便开始传送或接收数据。数据帧大小为8位，尾随一位的应答信号。主设备发送数据，从设备应答；相反主设备接数据，主设备应答。当数据传送完毕，主设备发送一个STOP信号，向其它设备宣告释放总线，其它设备回到初始状态。</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_131876801467J3.gif" alt=""></p> <p>基于IIC总线的物理结构，总线上的START和STOP信号必定是唯一的。另外，IIC总线标准规定SDA线的数据转换必须在SCL线的低电平期，在SCL线的高电平期，SDA线的上数据是稳定的。</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_13187680582Dfx.gif" alt=""></p> <p>在物理实现上，SCL线和SDA线都是漏极开路（open-drain），通过上拉电阻外加一个电压源。当把线路接地时，线路为逻辑0，当释放线路，线路空闲时，线路为逻辑1。基于这些特性，IIC设备对总线的操作仅有“把线路接地”——输出逻辑0。</p> <p>IIC总线设计只使用了两条线，但相当优雅地实现任意数目设备间无缝通信，堪称完美。我们设想一下，如果有两支设备同时向SCL线和SDA线发送信息会出现什么情况。</p> <p>基于IIC总线的设计，线路上不可能出现电平冲突现象。如果一支设备发送逻辑0，其它发送逻辑1，那么线路看到的只有逻辑0。也就是说，如果出现电平冲突，发送逻辑0的始终是“赢家”。</p> <p>总线的物理结构亦允许主设备在往总线写数据的同时读取数据。这样，任何设备都可以检测冲突的发生。当两支主设备竞争总线的时候，“赢家”并不知道竞争的发生，只有“输家”发现了冲突——当它写一个逻辑1，却读到0时——而退出竞争。</p> <h2 id="10位设备地址">10位设备地址</h2> <p>任何IIC设备都有一个7位地址，理论上，现实中只能有127种不同的IIC设备。实际上，已有IIC的设备种类远远多于这个限制，在一条总线上出现相同的地址的IIC设备的概率相当高。为了突破这个限制，很多设备使用了双重地址——7位地址加引脚地址（external configuration pins）。IIC 标准也预知了这种限制，提出10位的地址方案。</p> <p>10位的地址方案对 IIC协议的影响有两点：</p> <p>§ 第一，地址帧为两个字节长，原来的是一个字节；</p> <p>§ 第二，第一个字节前五位最高有效位用作10位地址标识，约定是“11110”。</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_13187681260zFk.gif" alt=""></p> <p>除了10位地址标识，标准还预留了一些地址码用作其它用途，如下表：</p> <p><img src="https://hi.csdn.net/attachment/201110/16/0_1318768162uU1T.gif" alt=""></p> <h2 id="时钟拉伸">时钟拉伸</h2> <p>在 IIC 通信中，主设备决定了时钟速度。因为时钟脉冲信号是由主设备显式发出的。但是，当从设备没办法跟上主设备的速度时，从设备需要一种机制来请求主设备慢一点。这种机制称为时钟拉伸，而基于I²C结构的特殊性，这种机制得到实现。当从设备需要降低传输的速度的时候，它可以按下时钟线，逼迫主设备进入等待状态，直到从设备释放时钟线，通信才继续。</p> <h2 id="高速模式">高速模式</h2> <p>原理上讲，使用上拉电阻来设置逻辑1会限制总线的最大传输速度。而速度是限制总线应用的因素之一。这也说明为什么要引入高速模式（3.4 Mbps）。在发起一次高速模式传输前，主设备必须先在低速的模式下（例如快速模式）发出特定的“High Speed Master”信号。为缩短信号的周期和提高总线速度，高速模式必须使用额外的I/O缓冲区。另外，总线仲裁在高速模式下可屏蔽掉。更多的信息请参与总线标准文档。</p> <h2 id="iic-vs-spi-哪位是赢家">IIC vs SPI: 哪位是赢家？</h2> <p>我们来对比一下IIC 和 SPI的一些关键点：</p> <h3 id="第一总线拓扑结构信号路由硬件资源耗费">第一，总线拓扑结构/信号路由/硬件资源耗费</h3> <p>IIC 只需两根信号线，而标准SPI至少四根信号，如果有多个从设备，信号需要更多。一些SPI变种虽然只使用三根线——SCLK, SS和双向的MISO/MOSI，但SS线还是要和从设备一对一根。另外，如果SPI要实现多主设备结构，总线系统需额外的逻辑和线路。用IIC 构建系统总线唯一的问题是有限的7位地址空间，但这个问题新标准已经解决——使用10位地址。从第一点上看，IIC是明显的大赢家。</p> <h3 id="第二数据吞吐传输速度">第二，数据吞吐/传输速度</h3> <p>如果应用中必须使用高速数据传输，那么SPI是必然的选择。因为SPI是全双工，IIC 的不是。SPI没有定义速度限制，一般的实现通常能达到甚至超过10 Mbps。IIC 最高的速度也就快速+模式（1 Mbps）和高速模式（3.4 Mbps），后面的模式还需要额外的I/O缓冲区，还并不是总是容易实现的。</p> <h3 id="第三优雅性">第三，优雅性</h3> <p>IIC 常被称更优雅于SPI。公正的说，我们更倾向于认为两者同等优雅和健壮。IIC的优雅在于它的特色——用很轻盈的架构实现了多主设备仲裁和设备路由。但是对使用的工程师来讲，理解总线结构更费劲，而且总线的性能不高。 SPI的优点在于它的结构相当的直观简单，容易实现，并且有很好扩展性。SPI的简单性不足称其优雅，因为要用SPI搭建一个有用的通信平台，还需要在SPI之上构建特定的通信协议软件。也就是说要想获得SPI特有而IIC没有的特性——高速性能，工程师们需要付出更多的劳动。另外，这种自定的工作是完全自由的，这也说明为什么SPI没有官方标准。IIC和SPI都对低速设备通信提供了很好的支持，不过，SPI适合数据流应用，而IIC更适合“字节设备”的多主设备应用。</p> <h2 id="小结">小结</h2> <p>在数字通信协议簇中，IIC和SPI常称为“小”协议，相对Ethernet, USB, SATA, PCI-Express等传输速度达数百上千兆字节每秒的总线。但是，我们不能忘记的是各种总线的用途是什么。“大”协议是用于系统外的整个系统之间通信的，“小”协议是用于系统内各芯片间的通信，没有迹象表明“大”协议有必要取代“小”协议。IIC和SPI的存在和流行体现了“够用就好”的哲学。回应文首，IIC和SPI如此的流行，它是任何一位嵌入式工程师必备的工具。</p> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/AI-OPS/">AI 运维</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/hybird-coding/">混合编程历程</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/zhuan-linux-optimize/">[转]linux core optimize</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/airflow-for-operation/">Airflow for Operation</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker-rootfs/">Firecracker 根镜像制作</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker/">Firecracker 学习记录</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/istio-egress/">istio sidecar 出向劫持</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/open-url/">使用自定义浏览器协议启动应用程序</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/mac-router/">Mac 刷路由器固件</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/meizu-R13/">魅族路由器mini pro 修砖帖</a> </li> </ul> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 liuzheng . Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "post-ai-运维",
+        
+          title: "AI 运维",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/AI-OPS/";
+          
+        },
+      },{id: "post-混合编程历程",
+        
+          title: "混合编程历程",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/hybird-coding/";
+          
+        },
+      },{id: "post-转-linux-core-optimize",
+        
+          title: "[转]linux core optimize",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/zhuan-linux-optimize/";
+          
+        },
+      },{id: "post-airflow-for-operation",
+        
+          title: "Airflow for Operation",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/airflow-for-operation/";
+          
+        },
+      },{id: "post-firecracker-根镜像制作",
+        
+          title: "Firecracker 根镜像制作",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker-rootfs/";
+          
+        },
+      },{id: "post-firecracker-学习记录",
+        
+          title: "Firecracker 学习记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker/";
+          
+        },
+      },{id: "post-istio-sidecar-出向劫持",
+        
+          title: "istio sidecar 出向劫持",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/istio-egress/";
+          
+        },
+      },{id: "post-使用自定义浏览器协议启动应用程序",
+        
+          title: "使用自定义浏览器协议启动应用程序",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/open-url/";
+          
+        },
+      },{id: "post-mac-刷路由器固件",
+        
+          title: "Mac 刷路由器固件",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/mac-router/";
+          
+        },
+      },{id: "post-魅族路由器mini-pro-修砖帖",
+        
+          title: "魅族路由器mini pro 修砖帖",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/meizu-R13/";
+          
+        },
+      },{id: "post-终端访问代理系统-2",
+        
+          title: "终端访问代理系统(2)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost-iterm2-rdp/";
+          
+        },
+      },{id: "post-终端访问代理系统-1",
+        
+          title: "终端访问代理系统(1)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost/";
+          
+        },
+      },{id: "post-angular-webpack-bundle-analyzer",
+        
+          title: "Angular webpack-bundle-analyzer",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/angylar-webpack-bundle-analyzer/";
+          
+        },
+      },{id: "post-jumpserver-docker-app",
+        
+          title: "Jumpserver Docker App",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/jumpserver-docker-app/";
+          
+        },
+      },{id: "post-luna",
+        
+          title: "Luna",
+        
+        description: "Jumpserver WebTerminal",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/luna/";
+          
+        },
+      },{id: "post-路由器diy",
+        
+          title: "路由器DIY",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/router/";
+          
+        },
+      },{id: "post-zte-h618b-openwrt-build",
+        
+          title: "ZTE H618B OpenWrt build",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/openwrt/";
+          
+        },
+      },{id: "post-电信天翼网关tewa750超级密码获取",
+        
+          title: "电信天翼网关TEWA750超级密码获取",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/tianyi/";
+          
+        },
+      },{id: "post-突破限制-访问其它go-package中的私有函数",
+        
+          title: "突破限制,访问其它Go package中的私有函数",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/call-private-functions-in-other-packages/";
+          
+        },
+      },{id: "post-make-a-db",
+        
+          title: "Make a db?",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/make-a-db/";
+          
+        },
+      },{id: "post-fxxk-aws-elasticsearch-service",
+        
+          title: "Fxxk AWS Elasticsearch service",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/Fxxk-AWS-Elasticsearch-service/";
+          
+        },
+      },{id: "post-百度网盘大文件下载",
+        
+          title: "百度网盘大文件下载",
+        
+        description: "蛋疼的速度限制",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/BaiduPan/";
+          
+        },
+      },{id: "post-现代运维的坑",
+        
+          title: "现代运维的坑",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/ops/";
+          
+        },
+      },{id: "post-编译golang-给go-get加进度条",
+        
+          title: "编译golang,给go get加进度条",
+        
+        description: "编译golang,给go get加进度条",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/go-make/";
+          
+        },
+      },{id: "post-kindle-dxg恢复出厂设置及刷机装字体",
+        
+          title: "kindle DXG恢复出厂设置及刷机装字体",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/kindle/";
+          
+        },
+      },{id: "post-angular使用总结",
+        
+          title: "Angular使用总结",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/Angular2/";
+          
+        },
+      },{id: "post-android-rom-sign",
+        
+          title: "Android ROM sign",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/android-rom-sign/";
+          
+        },
+      },{id: "post-sqlmap-攻击日志分析及自动化解决想法",
+        
+          title: "sqlmap 攻击日志分析及自动化解决想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/sqlmap-log-analysis/";
+          
+        },
+      },{id: "post-dom-双向绑定",
+        
+          title: "DOM 双向绑定",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/dom-data-binding/";
+          
+        },
+      },{id: "post-转-颈椎病诊治与康复指南-2010-版",
+        
+          title: "[转]颈椎病诊治与康复指南 2010 版",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/cervical-spondylosis/";
+          
+        },
+      },{id: "post-front-end-idea",
+        
+          title: "front-end idea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/front-end-idea/";
+          
+        },
+      },{id: "post-feel-luck",
+        
+          title: "feel luck",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/feel-luck/";
+          
+        },
+      },{id: "post-转-记录bash的操作",
+        
+          title: "[转]记录bash的操作",
+        
+        description: "简单的Linux系统用户操作行为管理方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bash-log-history/";
+          
+        },
+      },{id: "post-chicken-soup",
+        
+          title: "Chicken Soup",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/chicken-soup/";
+          
+        },
+      },{id: "post-mac-docker-manchine-问题",
+        
+          title: "Mac docker-manchine 问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac-docker-manchine/";
+          
+        },
+      },{id: "post-转-kvm-disk-performance-optimization",
+        
+          title: "[转]KVM Disk Performance Optimization",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-disk-performance-optimization/";
+          
+        },
+      },{id: "post-转-桥网络配置",
+        
+          title: "[转]桥网络配置",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-bridge/";
+          
+        },
+      },{id: "post-kvm-vnc-ubuntu",
+        
+          title: "KVM + VNC (ubuntu)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/play-kvm-vnc-ubuntu/";
+          
+        },
+      },{id: "post-一个运维做馒头",
+        
+          title: "一个运维做馒头",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/makesteamedbread/";
+          
+        },
+      },{id: "post-",
+        
+          title: "~",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/";
+          
+        },
+      },{id: "post-转-tools-sqlmap注入工具手册",
+        
+          title: "[转]【tools】SQLMAP注入工具手册",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/sql-injection/";
+          
+        },
+      },{id: "post-mysql-slow-log",
+        
+          title: "mysql slow log",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mysql-slow-log/";
+          
+        },
+      },{id: "post-微软2016年校招探星夏令营第二题-最多约数问题",
+        
+          title: "微软2016年校招探星夏令营第二题：最多约数问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mstest2015july1problem2/";
+          
+        },
+      },{id: "post-activating-a-volume-group",
+        
+          title: "Activating a volume group",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/activating-a-volume-group/";
+          
+        },
+      },{id: "post-leap-second",
+        
+          title: "Leap second",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/leap-second/";
+          
+        },
+      },{id: "post-读后感-怕什么-人生本来就不确定",
+        
+          title: "读后感：《怕什么？人生本来就不确定》",
+        
+        description: "don&#39;t be afriad",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/dont-be-afriad/";
+          
+        },
+      },{id: "post-转-王小波经典语录",
+        
+          title: "[转]王小波经典语录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/wangxiaobo/";
+          
+        },
+      },{id: "post-问男人-man-ssh",
+        
+          title: "问男人 man ssh",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/man-ssh/";
+          
+        },
+      },{id: "post-goagent-docker",
+        
+          title: "goagent+docker",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/goagentdocker/";
+          
+        },
+      },{id: "post-今日vim插件收货",
+        
+          title: "今日vim插件收货",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/vim/";
+          
+        },
+      },{id: "post-转-西红柿遇上鸡蛋-只能-炒-在一起吗",
+        
+          title: "[转]西红柿遇上鸡蛋 只能“炒”在一起吗",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/eggtomato/";
+          
+        },
+      },{id: "post-运维群docker讨论",
+        
+          title: "运维群Docker讨论",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/docker/";
+          
+        },
+      },{id: "post-mac使用",
+        
+          title: "Mac使用",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac/";
+          
+        },
+      },{id: "post-运维群book",
+        
+          title: "运维群book",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/book/";
+          
+        },
+      },{id: "post-nginx-1-9-0-make-小白勿看",
+        
+          title: "Nginx 1.9.0 make（小白勿看）",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/nginx-190-make/";
+          
+        },
+      },{id: "post-我与地坛",
+        
+          title: "我与地坛",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ditan/";
+          
+        },
+      },{id: "post-北京",
+        
+          title: "北京",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/beijing/";
+          
+        },
+      },{id: "post-ansible-开篇",
+        
+          title: "Ansible 开篇",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible1/";
+          
+        },
+      },{id: "post-瞎掰掰",
+        
+          title: "瞎掰掰",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/xia/";
+          
+        },
+      },{id: "post-转-你值得拥有-25-个-linux-性能监控工具",
+        
+          title: "[转]你值得拥有 —— 25 个 Linux 性能监控工具",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/linux_system_moniter/";
+          
+        },
+      },{id: "post-opendrive",
+        
+          title: "OpenDrive",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/opendrive/";
+          
+        },
+      },{id: "post-robotidea",
+        
+          title: "robotIdea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/robotidea/";
+          
+        },
+      },{id: "post-新年的感想和计划",
+        
+          title: "新年的感想和计划",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/newyear/";
+          
+        },
+      },{id: "post-gem-ssl",
+        
+          title: "gem ssl",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/gem-ssl/";
+          
+        },
+      },{id: "post-ansible-inventory",
+        
+          title: "Ansible Inventory",
+        
+        description: "Ansible Inventory",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible-inventory/";
+          
+        },
+      },{id: "post-ubuntu-add-ppa-error",
+        
+          title: "Ubuntu add ppa Error",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ubuntu-add-ppa-error/";
+          
+        },
+      },{id: "post-twitter-面试题-水墙",
+        
+          title: "twitter 面试题，水墙",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/twitter-watter-wall/";
+          
+        },
+      },{id: "post-关于hololens我的想法",
+        
+          title: "关于HoloLens我的想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hololens/";
+          
+        },
+      },{id: "post-使用-gooreplacer-block-ad",
+        
+          title: "使用 gooreplacer block ad",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ad-blok-with-gooreplacer/";
+          
+        },
+      },{id: "post-hadoop-64-fix",
+        
+          title: "Hadoop 64 fix",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hadoop-64-fix/";
+          
+        },
+      },{id: "post-创业的合伙-翻脸-分赃-散伙法则",
+        
+          title: "创业的合伙、翻脸、分赃、散伙法则",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/entrepreneurship/";
+          
+        },
+      },{id: "post-bcm4312网卡安装",
+        
+          title: "BCM4312网卡安装",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bcm4312/";
+          
+        },
+      },{id: "post-hbase-单机运行出的神奇的问题",
+        
+          title: "HBase 单机运行出的神奇的问题",
+        
+        description: "regionserver.HRegionServer: No master found; retry",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hbase-single/";
+          
+        },
+      },{id: "post-转-现在上大学有用吗-看后你就明白了",
+        
+          title: "[转]现在上大学有用吗？看后你就明白了",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/universityusage/";
+          
+        },
+      },{id: "post-centos6-x64-hadoop编译",
+        
+          title: "CentOS6 x64 Hadoop编译",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/centos6_x64_hadoop_warnning/";
+          
+        },
+      },{id: "post-centos6-nginx-502-proxy-pass",
+        
+          title: "CentOS6 Nginx 502 proxy_pass",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-nginx-502-proxy_pass/";
+          
+        },
+      },{id: "post-centos6-安装python2-7-及-pip记录",
+        
+          title: "CentOS6 安装Python2.7 及 pip记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-python-pip/";
+          
+        },
+      },{id: "post-转-centos-5-centos-6下安装axel插件加速yum下载",
+        
+          title: "[转]CentOS 5 centos 6下安装Axel插件加速yum下载",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos/";
+          
+        },
+      },{id: "post-车-四个轮子的-研究",
+        
+          title: "车（四个轮子的！）研究",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/car/";
+          
+        },
+      },{id: "post-转-quic",
+        
+          title: "[转]QUIC",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/quic/";
+          
+        },
+      },{id: "post-实验室集群重装plan",
+        
+          title: "实验室集群重装Plan",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/linux-system-administrator/";
+          
+        },
+      },{id: "post-angular-change-interpolateprovider",
+        
+          title: "Angular change interpolateProvider",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angular-change-interpolateprovider/";
+          
+        },
+      },{id: "post-median-of-two-sorted-arrays",
+        
+          title: "Median of Two Sorted Arrays",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/median-of-two-sorted-arrays/";
+          
+        },
+      },{id: "post-add-two-numbers",
+        
+          title: "Add Two Numbers",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/add-two-numbers/";
+          
+        },
+      },{id: "post-valid-number",
+        
+          title: "Valid Number",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/valid-number/";
+          
+        },
+      },{id: "post-atoi",
+        
+          title: "atoi",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/atoi/";
+          
+        },
+      },{id: "post-two-sum",
+        
+          title: "two sum",
+        
+        description: "two sum",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/two-sum/";
+          
+        },
+      },{id: "post-make-keyboard",
+        
+          title: "make keyboard",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/make-keyboard/";
+          
+        },
+      },{id: "post-你真的会开自动档车吗",
+        
+          title: "你真的会开自动档车吗???",
+        
+        description: "你真的会开自动档车吗???",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/automatic-car/";
+          
+        },
+      },{id: "post-awk-inner-var",
+        
+          title: "awk inner var",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/awk-inner-var/";
+          
+        },
+      },{id: "post-hadoop-with-python-遇到的问题",
+        
+          title: "Hadoop with Python 遇到的问题",
+        
+        description: "Hadoop with Python 遇到的问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/hadoop-with-python-bug/";
+          
+        },
+      },{id: "post-phpmyadmin去除iframe限制",
+        
+          title: "phpmyadmin去除iframe限制",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/phpmyadmin/";
+          
+        },
+      },{id: "post-python-hbase-thrift",
+        
+          title: "Python, Hbase, Thrift",
+        
+        description: "Python, Hbase, Thrift",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/python-hbase-thrift/";
+          
+        },
+      },{id: "post-挂载-smb-盘",
+        
+          title: "挂载 smb 盘",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/daily-shell/";
+          
+        },
+      },{id: "post-某日志处理",
+        
+          title: "某日志处理",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dailyshell/";
+          
+        },
+      },{id: "post-gitwithgoagent",
+        
+          title: "gitWithGoAgent",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitwithgoagent/";
+          
+        },
+      },{id: "post-centos6-升级到-7",
+        
+          title: "CentOS6 升级到 7",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CentOS6upgradeTO7/";
+          
+        },
+      },{id: "post-淘宝前端26个字母",
+        
+          title: "淘宝前端26个字母",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/Taobao26/";
+          
+        },
+      },{id: "post-node-for-windows-install",
+        
+          title: "Node for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/nodejsInstallWin/";
+          
+        },
+      },{id: "post-supermarket",
+        
+          title: "Supermarket",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/SuperMarket/";
+          
+        },
+      },{id: "post-转-各大银行信用卡指南",
+        
+          title: "[转]各大银行信用卡指南",
+        
+        description: "各大银行信用卡指南",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CreditCard/";
+          
+        },
+      },{id: "post-matlab-pagerank小结",
+        
+          title: "MATLAB PageRank小结",
+        
+        description: "MATLAB PageRank",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/MATLAB_PageRank/";
+          
+        },
+      },{id: "post-google突破",
+        
+          title: "Google突破",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fxxkGFW/";
+          
+        },
+      },{id: "post-转-一些教育自己的话",
+        
+          title: "[转]一些教育自己的话",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/goodlife/";
+          
+        },
+      },{id: "post-dell-服务器-sas硬盘热插拔识别问题解决",
+        
+          title: "Dell 服务器 SAS硬盘热插拔识别问题解决",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dellhotdisk/";
+          
+        },
+      },{id: "post-转-关于i2c和spi总线协议",
+        
+          title: "[转]关于I2C和SPI总线协议",
+        
+        description: "关于I2C和SPI总线协议",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/iic&spi/";
+          
+        },
+      },{id: "post-google-html-css-style-guide",
+        
+          title: "Google HTML/CSS Style Guide",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/google-htmlcss-style-guide/";
+          
+        },
+      },{id: "post-玩坏console",
+        
+          title: "玩坏console",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/console/";
+          
+        },
+      },{id: "post-angularjs做网站的一些想法",
+        
+          title: "AngularJS做网站的一些想法",
+        
+        description: "AngularJS",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angularjstip/";
+          
+        },
+      },{id: "post-搜索之道",
+        
+          title: "搜索之道",
+        
+        description: "搜索之道",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/How2Search/";
+          
+        },
+      },{id: "post-apache-config-记录",
+        
+          title: "Apache Config 记录",
+        
+        description: "Apache Config 记录",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/apacheConfig/";
+          
+        },
+      },{id: "post-转-network-manager的l2tp-vpn插件-可选支持ipsec",
+        
+          title: "[转]Network manager的L2TP VPN插件，可选支持IPSec",
+        
+        description: "Network manager的L2TP VPN插件，可选支持IPSec",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ubuntu-l2tp/";
+          
+        },
+      },{id: "post-windows-和-linux共存时时间不一致",
+        
+          title: "Windows 和 Linux共存时时间不一致",
+        
+        description: "Windows Linux 时时间不一致 相差8小时",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/winluxtimezone/";
+          
+        },
+      },{id: "post-git设置goagent代理",
+        
+          title: "Git设置goagent代理",
+        
+        description: "Git设置goagent代理",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitproxy/";
+          
+        },
+      },{id: "post-win7-修复-mbr",
+        
+          title: "Win7 修复 MBR",
+        
+        description: "Win7 修复 MBR",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fixmbr/";
+          
+        },
+      },{id: "post-虾仁松花菜",
+        
+          title: "虾仁松花菜",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/xrshc/";
+          
+        },
+      },{id: "post-转-送给准备结婚拍结婚照一些建议",
+        
+          title: "[转]送给准备结婚拍结婚照一些建议",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/merriagekey/";
+          
+        },
+      },{id: "post-转-孩子9歲前-父母別做的7件事",
+        
+          title: "[转]孩子9歲前 父母別做的7件事",
+        
+        description: "孩子9歲前 父母別做的7件事",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ParantsCantDo/";
+          
+        },
+      },{id: "post-ruby-for-windows-install",
+        
+          title: "Ruby for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ruby/";
+          
+        },
+      },{id: "post-第一篇博文",
+        
+          title: "第一篇博文",
+        
+        description: "jekyll初步构建",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/first/";
+          
+        },
+      },{id: "post-gentoo集群架设-3",
+        
+          title: "Gentoo集群架设（3）",
+        
+        description: "Gentoo集群架设（3） 配置buildhost",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster3/";
+          
+        },
+      },{id: "post-gentoo集群架设-2",
+        
+          title: "Gentoo集群架设（2）",
+        
+        description: "Gentoo集群架设（2） 分布式编译emerge",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster2/";
+          
+        },
+      },{id: "post-gentoo集群架设-1",
+        
+          title: "Gentoo集群架设（1）",
+        
+        description: "Gentoo集群架设（1） 安装系统",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster1/";
+          
+        },
+      },{id: "post-转-怎样花两年去面试一个人",
+        
+          title: "[转]怎样花两年去面试一个人",
+        
+        description: "怎样花两年去面试一个人",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2012/audition1/";
+          
+        },
+      },{id: "post-转-利用-zsync-更新已有的-ubuntu-iso-镜像",
+        
+          title: "[转]利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        
+        description: "利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/Zsync3Ubuntu/";
+          
+        },
+      },{id: "post-转-linux中matlab的中文乱码问题",
+        
+          title: "[转]linux中matlab的中文乱码问题",
+        
+        description: "linux中matlab的中文乱码问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/matlabLM/";
+          
+        },
+      },{id: "post-ubuntu-下-maple-乱码解决方案",
+        
+          title: "ubuntu 下 Maple 乱码解决方案",
+        
+        description: "ubuntu 下 Maple 乱码解决方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/mapleLM/";
+          
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%69%75%7A%68%65%6E%67%37%31%32@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/liuzheng", "_blank");
+        },
+      },{
+        id: 'social-x',
+        title: 'X',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://twitter.com/liuzheng", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
