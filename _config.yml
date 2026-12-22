@@ -248,7 +248,6 @@ theme: al_folio_core
 
 # Plug-ins
 plugins:
-  - jekyll-3rd-party-libraries
   - jekyll-archives-v2
   - jekyll-cache-bust
   - jekyll-email-protect
@@ -278,9 +277,7 @@ plugins:
   - al_folio_bootstrap_compat
   - al_cookie
   - al_analytics
-  - al_citations
   - al_ext_posts
-  - al_img_tools
   - al_search
   - al_charts
   - al_math
@@ -467,7 +464,7 @@ enable_tooltips: false # enables automatic tooltip links generated for each sect
 enable_darkmode: true # enables switching between light/dark modes
 enable_navbar_social: false # enables displaying social links in the navbar on the about page
 enable_project_categories: true # enables categorization of projects into multiple categories
-enable_medium_zoom: true # enables image zoom feature (as on medium.com)
+enable_medium_zoom: false # image zoom plugin (al_img_tools) removed to drop vulnerable css_parser dependency
 enable_progressbar: true # enables a horizontal progress bar linked to the vertical scroll position
 enable_video_embedding: false # enables video embedding for bibtex entries. If false, the button opens the video link in a new window.
 
