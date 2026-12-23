@@ -1,0 +1,1496 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> hostapd.conf配置文件详细说明 | liuzheng's blog </title> <meta name="author" content="liuzheng "> <meta name="description" content=""> <meta name="keywords" content="jekyll, blog, liuzheng"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://ilz.me/blog/2025/hotapd/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> liuzheng's blog </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">hostapd.conf配置文件详细说明</h1> <p class="post-meta"> Created on September 24, 2025 </p> <p class="post-tags"> <a href="/blog/2025"> <i class="fa-solid fa-calendar fa-sm"></i> 2025 </a>   ·   <a href="/blog/tag/hostapd"> <i class="fa-solid fa-hashtag fa-sm"></i> hostapd</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <p>转： https://zhuanlan.zhihu.com/p/673488313</p> <p>一、hostapd简介：</p> <ol> <li>hostapd是一款用来管理和配置无线AP模式的开源工具。</li> </ol> <p>利用此工具可以使用无线网卡切换为master模式，模拟AP路由功能，也就是我们说的软AP(Soft AP)。</p> <p>通过Hostapd可以将无线网卡切换为AP/Master模式，通过修改配置文件，可以开启开放式，WEP，WPA或WPA2、WPA3等方式的无线网络，等待STA设备的连接; 并且通过修改配置文件可以设置无线网卡的各种参数，包括频率，信号，beacon包时间间隔，是否发送beacon包，如果响应探针请求等等。</p> <ol> <li>hostapd的运行方法：</li> </ol> <p>hostapd -B /etc/hostapd/hostapd.conf-P /var/run/data/hostapd_ssid1.pid -dd -t -f /var/run/hostapd.log</p> <p>-B：表示后台运行；</p> <p>-P: 表示这个hostapd进程的PID数保存在这个hostapd_ssid1.pid文件中，便于查看；</p> <p>-dd: 打开更多的调试信息，便于分析；</p> <p>-t: 在log中添加时间戳;</p> <p>-f: 保存hostapd运行的log信息；</p> <ol> <li>hostapd对应的配置文件</li> </ol> <p>名称为hostapd.conf，路径一般linux系统位于/etc/hostapd/hostapd.conf。 android系统下一般位于：/etc/misc/wifi/hostapd.conf. hostapd.conf中的选项非常多，且大部分选项都有默认设置，无需要修改。但如果能对其中的配置选项作进一步了解，那么就可更加灵活的使用hostapd这个工具了，而且里面的一些参数设置是非常重要的，必须了解其意义。</p> <p>二、hostapd.conf配置选项详解： 说明下，hostapd.conf中的选项非常多，大部分选项都不是必须要设置的，一方面是用不到， 另一方面是因为每个选项都有默认值，更重要的原因是很多参数都是要靠底层驱动实现的， 这里仅仅提供个接口，若底层wifi驱动没实现具体功能，这里修改了也不会生效。</p> <ol> <li>interface=wlan0</li> </ol> <p>—hostapd操作进程的接口名称。用ifconfig -a看一下我们的网络设备口，当这里是对wlan0操作时，这里就写上interface=wlan0;当对wlan1操作时，这里就写上interface=wlan1。</p> <p>如果这里不配置的话就得在执行hostapd进程时加上-i wlan0的参数了。 当我们起多个AP时，这里是有区别的。</p> <ol> <li>bridge=br0</li> </ol> <p>—用于上面的interface桥接在知道的网络桥上，这里br0是网桥的名称。用的少，更多的是直接用brctl命令来控制AP接口桥接到哪里。</p> <ol> <li>driver=nl80211</li> </ol> <p>—驱动接口类型，我们一般都是nl80211/cfg80211的开源驱动架构，hostapd作为用户侧进程，需要和下层cfg80211驱动接口交互，所以这里用nl80211。</p> <ol> <li>ctrl_interface=/var/run/hostapd</li> </ol> <p>—用于独立控制进程的接口。在用户侧，可以通过hostapd_cli来与hostapd进程交互，这个接口就充当了中间人的角色，/var/run/hostapd是hostapd_cli和hostapd两者共同确定的，名字可以任意改，默认是/var/run/hostapd。</p> <p>但是当hostapd_cli指定为别的接口时，hostapd侧也应该随其指定。比如: hostapd_cli -i wlan0 -p /data/vendor/wifi/wpa/sockets，那么这里ctrl_interface就要变为/data/vendor/wifi/wpa/sockets才能让hostapd_cli顺利调用。</p> <ol> <li>ctrl_interface_group=wheel</li> </ol> <p>—ctrl_interface_group类似ctrl_interface，由多用户组成的组来控制hostapd。</p> <ol> <li>ssid=AP_TEST</li> </ol> <p>—ssid的值就是热点名，支持中文、数字、双引号和转码符号，当utf8_ssid=1时，（默认为1），是UTF-8转码。 参考创建中文热点名/连接中文热点，要注意ssid最长32个字节。</p> <ol> <li>country_code=CN</li> </ol> <p>—设置国家码。参考ISO/IEC3166-1标准的国家代码，默认是US，不同的国家码有着不同的频段限制和发送功率等限制。 这里设置国家码有可能因为一些接口问题设置不到底层去，还需要进一步查看底层驱动的具体国家码设置情况。</p> <ol> <li>ieee80211d=1</li> </ol> <p>—使能80211d协议，即将国家码存储在beacon帧中，便于环境中的设备知晓此热点的国家码，从而知道信道使用限制情况。 同样，此配置生效与否需要底层driver层的支持，这里配置好不一定就生效。</p> <ol> <li>ieee80211h=1</li> </ol> <p>—DFS（动态频率选择）和TPC（传输功率控制有关），不同的国家码对应的频率和功率有不同的限制，DFS用来躲避5G下的雷达信道，和上面的11d参数一样，默认是打开的。</p> <ol> <li>local_pwr_constraint=3</li> </ol> <p>—Power Constraint element这个字段添加到beacon或probe response中，和功率传输控制相关。在ieee80211d=1生效下才生效。</p> <ol> <li>spectrum_mgmt_required=1</li> </ol> <p>—将Spectrum Management filed 添加到Capability Information filed中去。在local_pwr_constraint生效时才生效。</p> <ol> <li>hw_mode=g</li> </ol> <p>—设置无线模式需要硬件支持，比较重要的参数之一。默认设置: hw_mode=b.</p> <p>1）80211a/80211b/80211g物理层各不一样，11a是5G下的标准，11g是2.4G下的标准。11b虽然也是2.4G下的， 但是因为它是非OFDM调制，所以后面的11n/11ac/11ax等不再兼容它。</p> <p>2）从80211n开始物理层没有根本性的变化，都是在前向兼容。 所以对于802.11n/ac/ax等制式，物理层这里字段还是80211a（对应5G）或者80211g（对应2.4G），只有这两种选择。</p> <p>3） hw_mode=a 或 hw_mode=g 选项也与 IEEE 802.11n 一起使用来设置波段。</p> <p>a = IEEE 802.11a, b = IEEE 802.11b, g = IEEE 802.11g, ad = IEEE 802.11ad (60 GHz)</p> <p>4）当使用 ACS 时,可以使用特殊的选项值 hw_mode=any ，说明可以使用任何可用的波段，该值当前仅在驱动使用了 offloaded ACS 的情况下有效。</p> <ol> <li>channel=6</li> </ol> <p>—信道值设置，可以指定当前工作的信道值，默认为0。</p> <p>—如果编译hostapd时启用了 CONFIG_ACS 选项，可以通过设置 channel=acs_survey 或 channel=0，热点在环境中找个较干净的信道来实施，这个机制对应叫ACS（自动频率选择).</p> <ol> <li>op_class=131</li> </ol> <p>—协议IEEE 802.11, Annex E中有个Country information and operating classes部分，里面列出了各个国家码下面的信道集合，我们得出来的所有国家码下面的信道， 都是从表里得出的。若指定了信道就不用指定class，前提是信道指定的对。</p> <ol> <li>acs_num_scans=5</li> </ol> <p>—上面说的ACS的扫描次数，默认5次，增加的话会拖长AP开启时间。一般不改.</p> <ol> <li>acs_chan_bias=1:0.8 6:0.8 11:0.8</li> </ol> <p>—ACS时的对信道加权重机制，加了权重的信道在选择时有更多的机会被选中。根据描述，这里添加的数值越大越不容易被选中。</p> <ol> <li>chanlist=100 104 108 112 116</li> </ol> <p>chanlist=1 6 11-13</p> <p>freqlist=2437,5945,5965</p> <p>freqlist=2437,5985-6105</p> <p>—和op_class类似，都是指定一个信道的范围供选择，而不是单单指定一个信道。用的比较少。默认允许所有信道.</p> <ol> <li>acs_exclude_dfs=1</li> </ol> <p>—用来在ACS的列表中执行DFS，就是说只要该信道在ACS列表中，哪怕没有最终被选中，也执行了一次DFS判断。</p> <ol> <li>acs_exclude_6ghz_non_psc=1</li> </ol> <p>—只在6G信道上做ACS，用来给只支持6G信道的热点用。</p> <ol> <li>beacon_int=100</li> </ol> <p>—beacon包的间隔时间，单位是1.024ms，100就代表每隔近似100ms后发一个beacon，每秒发10个beacon， Beacon_int的大小会影响到漫游、power save等性能，一般默认不改。</p> <ol> <li>dtim_period=2</li> </ol> <p>—是一个周期值，代表经过几个beacon周期出现一个DTIM，DTIM是一种位图结构的流量指示字段，在beacon中设置，当STA处于休眠模式没法及时收包时， AP用这个字段来指示哪个STA有待取走的包，然后唤醒STA。对于STA来说，dtim_period值越大就越省电， 但是与此同时就可能不能及时接收AP为它缓存的包，造成延时高的后果。</p> <ol> <li>max_num_sta=255</li> </ol> <p>最大连接数。尽管理论下，协议中规定的极限STA接入数为2007个，但是实际底层驱动不可能开放这么多的数目，一般厂商在驱动中都是有自己的限定的；</p> <ol> <li>rts_threshold=-1</li> </ol> <p>—RTS/CTS门限值，默认-1,disabled</p> <ol> <li>fragm_threshold=-1</li> </ol> <p>—分包门限值，默认-1,disabled.</p> <p>25.basic_rates=10 20</p> <p>#supported_rates=10 20 55 110 60 90 120 180 240 360 480 540</p> <p>#basic_rates=10 20 55 110</p> <p>#basic_rates=60 120 240</p> <p>—物理层基本速率的设置，一般用不改</p> <ol> <li>beacon_rate=10</li> </ol> <p>—beacon发送时的物理层速率设置，为了更好的兼容性，即beacon按照最低物理层速率发送，以便让最多的WiFi设备接收到。一般用不改.</p> <ol> <li>preamble=1</li> </ol> <p>—短前导码设置。像这种类型的参数很大程度上决定于驱动，这里只是提供个接口。默认是0，不允许短前导码。</p> <p>28.macaddr_acl=1</p> <p>#accept_mac_file=/etc/hostapd.accept</p> <p>#deny_mac_file=/etc/hostapd.deny</p> <p>1) —黑名单配置方法：</p> <p>macaddr_acl=0</p> <p>deny_mac_file=/etc/hostapd.deny</p> <p>#accept_mac_file=/etc/hostapd.accept</p> <p>2)—白名单配置方法：</p> <p>macaddr_acl=1</p> <p>accept_mac_file=/etc/hostapd.accept</p> <p>#deny_mac_file=/etc/hostapd.deny</p> <p>正常deny_mac_file和accept_mac_file都是注释掉的，当配置成黑白名单的时候就会打开。注意只对应打开一个，在hostapd.accept填入白名单的Mac地址，hostapd.deny中填入黑名单的mac地址，然后确保文件放置路径正确。</p> <ol> <li>auth_algs=3</li> </ol> <p>—身份验证算法。</p> <p>1：开放系统认证；</p> <p>2: 共享密钥认证(需要 WEP);</p> <p>3: 两者兼容；</p> <p>注：针对wep加密方式，如果设备连接不了auth_algs =2的AP热点，只需要设置auth_algs=3就ok了。</p> <ol> <li>ignore_broadcast_ssid=0</li> </ol> <p>—热点隐藏功能。</p> <p>0: 广播SSID</p> <p>1: 不广播SSID（发送空SSID，即长度为0的SSID），且不回复STA的probe request帧。用于STA知道热点存在的情况，STA可以直接关联该热点。</p> <p>2: 发送的beacon中没有ssid值，但是长度还在。为了兼容一些不支持没有SSID字段的STA。会忽略广播 SSID 的探测请求.</p> <ol> <li>no_probe_resp_if_max_sta=0</li> </ol> <p>—在达到最大连接数时max_num_sta，用于不回应有的STA还想尝试关联的行为。这样那些STA就不会被reject后又重新发起连接请求了。</p> <ol> <li>vendor_elements=dd0411223301</li> </ol> <p>—在Beacon和Probe Response帧后添加定制化的数据，名字是vendor_elements，值为dd0411223301</p> <ol> <li>assocresp_elements=dd0411223301</li> </ol> <p>—在(Re)Association Response 帧中添加定制化的数据，名字是assocresp_elements，值为dd0411223301</p> <ol> <li>EDCA相关配置：</li> </ol> <h1 id="low-priority--ac_bk--background">Low priority / AC_BK = background</h1> <p>#tx_queue_data3_aifs=7</p> <p>#tx_queue_data3_cwmin=15</p> <p>#tx_queue_data3_cwmax=1023</p> <p>#tx_queue_data3_burst=0</p> <p>—EDCA相关配置。</p> <p>1）AIFS：竞争时间窗口设置，仲裁帧间间隔，AIFS=SIFS+n*SIFS。如果n越大，那么意味着每一次接入信道前需要等待更多的时间，从而优先级更低；</p> <p>2）CWmin和CWmax是竞争窗口最低和最高的设置值。</p> <p>3）burst：最大单次传输时间，单位是毫秒。</p> <p>4）优化级情况如下：AC_VO &gt; AC_VI &gt; AC_BE &gt; AC_BK ;</p> <p>Low priority / AC_BK = background， 低优先级， 对应data3</p> <p>Normal priority / AC_BE = best effort， 普通优先级，对应data2</p> <p>High priority / AC_VI = video， 高优先级， 对应data1</p> <p>Highest priority / AC_VO = voice， 最高优先级，对应data0</p> <p>5) 默认数据是AC_BE传输；管理帧是AC_VO；PS-POLL优先级最低，为AC_BE</p> <ol> <li>WMM协议：</li> </ol> <p>wmm_enabled=1</p> <p>uapsd_advertisement_enabled=1</p> <p>wmm_ac_bk_cwmin=4</p> <p>wmm_ac_bk_cwmax=10</p> <p>wmm_ac_bk_aifs=7</p> <p>wmm_ac_bk_txop_limit=0</p> <p>wmm_ac_bk_acm=0</p> <p>—启用WMM。 WMM是WiFi联盟提出来的概念。WMM基本对应了EDCA，WMM-PS基本对应了ASPD。</p> <p>这里系列的参数是用来给与AP关联的STAs用的，让STA传到AP的数据遵循这些优先级。EDCA的设置优先级见上面。</p> <p>1）wmm_enabled是开关，</p> <p>2）uapsd_advertisement_enabled用来让AP广播自己的u-apsd能力。</p> <ol> <li>txop_limit</li> </ol> <p>—是TXOP限制值，以32ms为单位。</p> <ol> <li>multi_ap=0</li> </ol> <p>—mesh功能相关的参数 ，backhaul BSS（回传bss，对于用户不可见），fronthaul BSS（前传bss，对于用户可见）</p> <p>0 = disabled (default)，</p> <p>1 = AP support backhaul BSS，</p> <p>2 = AP support fronthaul BSS，</p> <p>3 = AP supports both backhaul BSS and fronthaul BSS</p> <ol> <li>WEP加密：</li> </ol> <p>wep_default_key=0</p> <p>#wep_key0=123456789a</p> <p>#wep_key1=”vwxyz”</p> <p>#wep_key2=0102030405060708090a0b0c0d</p> <p>#wep_key3=”.2.4.6.8.0.23”</p> <p>—wep相关。</p> <p>1) wep_default_key的值决定了第几个wep_key生效，正常我们就用首个，wep_key0就行，别的不用管。</p> <p>2) 注意输入的字符长度有规定，不能像PSK加密那样密码长度随意定。</p> <p>密钥长度说明：</p> <p>a. 选择64位密钥，输入16进制数字符10个，或者ASCII码字符5个</p> <p>b. 选择128位密钥，输入16进制数字符26个，或ASCII码字符13个</p> <p>c. 选择152位密钥，输入16进制数字符32个，或ASCII码字符16个</p> <ol> <li>ap_max_inactivity=300</li> </ol> <p>—如果AP关联的STA在一定时间内没有和AP发生任何联系，那AP会发个问询包到STA，若STA没应答，那么AP就清理掉这个STA。这个值就是用来设置这个时间的。默认300秒。</p> <p>40.skip_inactivity_poll=0</p> <p>—这个参数用来打开还是关闭上面那个ap_max_inactivity的feature</p> <ol> <li>disassoc_low_ack=1</li> </ol> <p>—用来当STA可能因为丢包导致回应过少时，主动断开该STA的连接。这里具体还是要取决于驱动。</p> <ol> <li>max_listen_interval=100</li> </ol> <p>—用来保活STA的最大beacon 间隔数，最大100的话，默认情况下就是10秒左右。</p> <ol> <li>wds_sta=1</li> </ol> <p>—用于关联的STA的4个addr都被用到的情况，典型的是桥接功能。只在driver=nl80211架构下有效。</p> <ol> <li>wds_bridge=wds-br0</li> </ol> <p>—如上bridge，设置桥的名称</p> <ol> <li>start_disabled=0</li> </ol> <p>—用于让AP起来的时候不产生beacon帧，但是其它帧比如probe response还是可以产生的，所以对于想连接它的STA来说并不是透明的，还是可以连接的。</p> <ol> <li>ap_isolate=1</li> </ol> <p>—与AP关联的STA之间的隔离可以用来防止低等级的桥接包在它们之间传递，默认值是0，即这些低等级的包默认允许。</p> <ol> <li>bss_load_update_period=50</li> </ol> <p>—BSS load是一个用在beacon和probe response帧中的element，若这个值设置，则使能这个bss load element并设置更新间隔，时间间隔是这个值*beacon int</p> <ol> <li>chan_util_avg_period=600</li> </ol> <p>—Channel utilization是bss load element的一个字段。用来衡量信道利用情况。应该是bss_load_update_period的倍数来使信道利用率更精确。</p> <ol> <li>bss_load_test=12:80:20000</li> </ol> <p>—用来配置bss load element的具体值来用于测试目的。</p> <ol> <li>multicast_to_unicast=0</li> </ol> <p>—用来AP对一些ARP/IPV4/IPV6包进行多播转单播的申请对话过程。</p> <p>若被使能，则这些包被单独发给STA，DA被他们自己的MAC地址替代而不是组播地址。注意，这可能会打破接收方的某些期望行为。</p> <ol> <li>broadcast_deauth=1</li> </ol> <p>—在热点打开或关闭时发送deauth解除认证帧，默认是打开的。</p> <ol> <li>ieee80211n=1</li> </ol> <p>—HT字段是否被打开。 打开后支持80211.n模式下的高速HT40，默认关闭。</p> <ol> <li>ht_capab=[HT40-][SHORT-GI-20][SHORT-GI-40]</li> </ol> <p>—HT_capabilities 这是个对应11n协议的element，设置HT40带宽；</p> <p>1）常用的配置项：</p> <p>[HT40-][HT40+][SHORT-GI-20] [SHORT-GI-40]</p> <p>2）不常用的配置项：</p> <p>[LDPC][GF][TX-STBC][RX-STBC1][RX-STBC12][RX-STBC123][DELAYED-BA][MAX-AMSDU-7935][DSSS_CCK-40][40-INTOLERANT][LSIG-TXOP-PROT]</p> <p>说明：</p> <p>1）[HT40-][HT40+]：</p> <p>WiFi信道原始只有20M，后面发展出40/80/160M，40M是由两个20M合并而来，所以会有主信道和辅助信道；</p> <p>—主信道发送beacon报文和部分数据报文，辅助信道发送其他报文。</p> <p>—HT40+：辅助信道向高于主信道中心频率的方向扩展</p> <p>—HT40-：辅助信道向低于主信道中心频率的方向扩展</p> <p>—40M及往上都是规定好的信道</p> <p>（1）2.4G模式下：</p> <p>—对于HT40+，可供选择的信道有：1-7信道， 对于这些信道而言， 辅助信道往高发展，所以是”+”；</p> <p>—对于HT40-，可供选择的信道有：5-13信道， 对于这些信道而言，辅助信道往低发展，所以是“-”；</p> <p>（2）5G模式下，比如36/40合成一个40M信道，44/48合成一个40M信道，但是40和44不能合成一个40M 信道。</p> <p>—对于5G中HT40+，可供选择的信道有：36, 44, 52, 60…, 对于这些信道而言，辅助信道往高发展，所以是”+”；</p> <p>—对于5G中HT40-，可供选择的信道有：40, 48, 56, 64…，对于这些信道而言，辅助信道往低发展，所以是“-”；</p> <p>2）[SHORT-GI-20] [SHORT-GI-40]</p> <p>—Short-GI ：保护间隔(Short Guard Interval）,是前后符号间的一段空白时间，可以为延迟信号提供更长的缓冲时间，用于减少符号间干扰。</p> <p>—原理：射频芯片在使用OFDM调制方式发送数据时，整个帧是被划分成不同的数据块进行发送的，为了数据传输的可靠性，数据块之间会有GI，用以保证接收侧能够正确的解析出各个数据块。无线信号在空间传输会因多径等因素在接收侧形成时延，如果后续数据块发送过快，会和前一个数据块形成干扰，而GI就是用来规避这个干扰的。</p> <p>—作用：Short-GI 机制可以缩短两个数据传输间隔，用于提高效率，802.11a/b/g传输间隔是800ns，short gi设置将间隔缩短至400ns，可以将效率提高10%左右。</p> <p>另外，Short GI与带宽无关，支持20MHz、40MHz带宽。</p> <p>—当多径效应不是很严重时，用户可以将该间隔配置为400ns；对于多径效应较明显的环境，不建议使用Short Guard Interval (GI)。</p> <p>3）TX-STBC（802.11n协议的可选特性）</p> <p>—MIMO的一种分集技术。</p> <p>通过使用多根天线来发送同一个数据的多份拷贝，来增加冗余，提高传输的稳定性。</p> <p>接收方可以在即使有部分数据因干扰或者衰减而丢失的情况下，将不同拷贝重新整理成一份数据，</p> <p>从而提高数据传输的可靠性，可实现更远距离的数据传输；</p> <p>　　4）LDPC（802.11n协议的可选特性）</p> <p>—LDPC码是一种易实现和系统复杂度低的优秀的线性纠错码，被称为低密度奇偶校验码（Low-density Parity-check），</p> <p>它的主要优势有：</p> <p>　　　1) LDPC码具有很好的抗衰落性，可以在不影响系统性能的前提下，省去原802.11标准中的交织模块，从而减小系统延迟；</p> <p>　　　2) 提高编码增益，接收方在比较低的信噪比环境下，依旧可以实现比较低的误码率，从而提高了发送方（比如AP）的覆盖范围；</p> <p>　　　3) 相比Turbo码译码算法，LDPC码的译码运算量低，且硬件比较容易实现，非常适合大容量通信应用；</p> <ol> <li>require_ht=1</li> </ol> <p>—需要STA支持HT物理层，比如HT-SIG,HT_STF等前导字段，如果STA不支持，那就拒绝连接。现在基本上没有不支持的。</p> <p>55.obss_interval=0</p> <p>—overlapping BSS（OBSS）是WiFi里面很普遍的现象，只要空间内有多个热点在同样的信道内构成相互影响，就叫OBSS。</p> <p>它是构成MAC竞争开销的主要原因，如果设置为非零，要求STA执行重叠通道扫描，以测试哪些STA会受到40mhz流量的影响。</p> <p>这里的参数若设置成非0值，则代表2.4G频段下的AP被允许移动到40M带宽上，前提是周围没有OBSS的热点。</p> <ol> <li>ht2040_coex_disable=0</li> </ol> <p>—HT20/40共存是否被允许，默认是被允许，所以这里是0</p> <h5 id="ieee-80211ac协议相关">IEEE 802.11ac协议相关</h5> <ol> <li>ieee80211ac=1</li> </ol> <p>—11ac模式，对应VHT element特性是否会被支持，默认是0不支持。</p> <ol> <li>vht_capab=[SHORT-GI-80][HTC-VHT]</li> </ol> <p>—VHT capabilities对应的配置，里面有很多filed，可以参照协议来配置。</p> <p>如：vht_max_mpdu_len/supported_chan_width/Rx LDPC coding capability等，一般不需要配置</p> <p>58.require_vht=1</p> <p>—与require_ht类似，需要STA支持VHT物理层，比如VHT-SIG，VHT-STF等前导字段，如果STA不支持，那就拒绝连接。</p> <ol> <li>vht_oper_chwidth=1</li> </ol> <p>—VHT下控制带宽的一个比较重要的设置，不管是11ac还是11ax，但凡需要80M带宽，这里都得设置成1。</p> <p>此参数本质上是通过 Channel Width field和Supported Channel Width Set field这两个参数来具体设置带宽的。</p> <p>这具体设置如下：</p> <h1 id="0--20-or-40-mhz-operating-channel-width">0 = 20 or 40 MHz operating Channel width</h1> <h1 id="1--80-mhz-channel-width">1 = 80 MHz channel width</h1> <h1 id="2--160-mhz-channel-width">2 = 160 MHz channel width</h1> <h1 id="3--8080-mhz-channel-width">3 = 80+80 MHz channel width</h1> <ol> <li>vht_oper_centr_freq_seg0_idx=42</li> </ol> <p>vht_oper_centr_freq_seg1_idx=159</p> <p>—用来计算信道的中心频率，计算公式如下，这里index表示的是信道值</p> <p>center_freq = 5GHz + (5 * index)</p> <ol> <li>use_sta_nsts=0</li> </ol> <p>—Nsts(space-time streams)时空中数据流数量。一种用来在(Re)Association Response frame此类帧中的标记， 该标记是nsts capability字段，该标记显示要在beamforming框架下使用STA支持的空间流，也就是说此时beamforming决定于STA的能力，而不是AP能力。置1时生效。</p> <h5 id="ieee-80211ax-协议相关">IEEE 802.11ax 协议相关</h5> <ol> <li>ieee80211ax=1</li> </ol> <p>—802.11ax (HE)是否被使能，默认disable。若要使能AP的11ax协议功能，此参数一定要打开。</p> <ol> <li>he_su_beamformer=1</li> </ol> <p>he_su_beamformee=1</p> <p>he_mu_beamformer=1</p> <p>—beamforming（波束成型）是WiFi等无线通信中的重要概念。它是一种’指定’天线方向的技术，利用电磁波的在某些位置相位得到增强的特性。</p> <p>—beamformer是发波束成型的设备，beamformee是接收波束成型的设备，有利于在嘈杂的环境中，发送-接收端能彼此最大程度的相互倾听，排除环境干扰。</p> <p>—SU:single-user, MU: multi-user; SU和MU的区别在于同一时刻AP有没有能力向不同方向的STA同时发送数据;</p> <p>he_su_beamformer：HE single user beamformer support 单用户beamformer支持</p> <p>he_su_beamformee：HE single user beamformee support 单用户beamformee 支持</p> <p>he_mu_beamformer：HE multiple user beamformer support 多用户beamformer支持</p> <ol> <li>he_bss_color=1</li> </ol> <p>—bss coloring是11ax的特有技术，用来在mac层和phy层增加一些字段，便于设备区别不同的BSS，有利于提升抗同频干扰的性能。目前可以标记达63个bss，所以这里的值he_bss_color范围是(1-63)</p> <ol> <li>he_bss_color_partial=0</li> </ol> <p>—用来给bss color做辅助计算</p> <ol> <li>he_default_pe_duration=0</li> </ol> <p>—HE Operation field下面的第一个default PE duration的值，单位是us</p> <ol> <li>he_twt_required=0</li> </ol> <p>—HE Operation field下面的twt_required设置值，这是一种高效的节能方式。 默认是0，不打开。</p> <p>TWT (Target Wakeup Time)目标唤醒时间是11ax的特有技术，在STA和AP关联后就建立一张时间表， 然后彼此就能知道唤醒的具体时间点。</p> <ol> <li>he_rts_threshold=0</li> </ol> <p>—是一种时间单位，用来管理非11ax的STA关联在支持ax的AP上时，rts/cts的使用。以16us为单位</p> <ol> <li>he_oper_chwidth</li> </ol> <p>he_oper_centr_freq_seg0_idx</p> <p>he_oper_centr_freq_seg1_idx</p> <p>—he_oper_chwidth和vht_oper_chwidth一样。但凡需要80M带宽，这里都得设置成1，设置如下：</p> <h1 id="0--20-or-40-mhz-operating-channel-width-1">0 = 20 or 40 MHz operating Channel width</h1> <h1 id="1--80-mhz-channel-width-1">1 = 80 MHz channel width</h1> <h1 id="2--160-mhz-channel-width-1">2 = 160 MHz channel width</h1> <h1 id="3--8080-mhz-channel-width-1">3 = 80+80 MHz channel width</h1> <p>另外两个参数和VHT一样，也是用来计算信道的中心频率</p> <ol> <li>he_basic_mcs_nss_set</li> </ol> <p>—基本NSS/MCS设置集，</p> <p>0 = HE-MCS 0-7,</p> <p>1 = HE-MCS 0-9,</p> <p>2 = HE-MCS 0-11,</p> <p>3 = not supported</p> <ol> <li>he下的edca参数配置</li> </ol> <p>he_mu_edca_qos_info_param_count</p> <p>he_mu_edca_qos_info_q_ack</p> <p>he_mu_edca_qos_info_queue_request=1</p> <p>he_mu_edca_qos_info_txop_request</p> <p>he_mu_edca_ac_be_aifsn=0</p> <p>he_mu_edca_ac_be_ecwmin=15</p> <p>he_mu_edca_ac_be_ecwmax=15</p> <p>he_mu_edca_ac_be_timer=255</p> <p>—he下的edca参数配置，参考协议，qos info field部分</p> <ol> <li>Spatial Reuse空间复用技术</li> </ol> <p>he_spr_sr_control</p> <p>he_spr_non_srg_obss_pd_max_offset</p> <p>he_spr_srg_obss_pd_min_offset</p> <p>he_spr_srg_obss_pd_max_offset</p> <p>—Spatial Reuse空间复用技术，主要是我们前面说的bss color技术，这里的参数就是用来做Spatial Reuse设置集的， 具体参考协议Spatial reuse operation部分。</p> <h5 id="加密方式设置比如wpawpa2wpa3等等这里有个统一的标准叫做80211i又叫做rsn强健安全网络">加密方式设置：比如wpa/wpa2/wpa3等等，这里有个统一的标准，叫做802.11i，又叫做RSN，强健安全网络</h5> <ol> <li>wpa=2</li> </ol> <h1 id="bit0--wpa">bit0 = WPA</h1> <h1 id="bit1--ieee-80211irsn-wpa2-作用于dot11rsnaenabled">bit1 = IEEE 802.11i/RSN (WPA2) (作用于dot11RSNAEnabled)</h1> <p>—wpa=1: 单独支持WPA</p> <p>—wpa=2: 单独支持WPA2或单独WPA3;或WPA2/WPA3兼容</p> <p>—wpa=3: WPA/WPA2兼容 或 WPA/WPA2/WPA3兼容</p> <ol> <li>extended_key_id=0</li> </ol> <p>—用于不从key ID 0开始的一些重新键入PTK 的选项，默认是0，不打开。</p> <ol> <li>wpa_psk=</li> </ol> <p>—这个wpa_psk是个固定64个hex大小的值，总计256bits，它是由ssid+passphrase(密码)算出来的，</p> <p>正常我们不会在这里赋值，而是使用下面的wpa_passphrase来设置密码；</p> <ol> <li>wpa_passphrase=secret passphrase</li> </ol> <p>—本热点的密码设置。在四路握手过程中，总会要生成这个psk值的。</p> <ol> <li>wpa_psk_file=/etc/hostapd.wpa_psk</li> </ol> <p>—一个用来存储多个wpa_psk的txt文件，用于批量设置AP密码的场景非常实用（针对不同AP设置不同的密码）</p> <ol> <li>wpa_psk_radius=0</li> </ol> <p>—WPA的密码从RADIUS服务器上接收，前置条件是macaddr_acl设置为2</p> <ol> <li>wpa_key_mgmt=WPA-PSK WPA-EAP</li> </ol> <p>—接受的密钥管理集合。可以设置多个，中间以空格分开，分为wpa-psk 和wpa-eap两大类。</p> <p>常用的有以下：</p> <h1 id="wpa-psk--wpa-personal--wpa2-personal">WPA-PSK = WPA-Personal / WPA2-Personal</h1> <h1 id="wpa-eap--wpa-enterprise--wpa2-enterprise">WPA-EAP = WPA-Enterprise / WPA2-Enterprise</h1> <h1 id="sae--wpa3-personal">SAE = WPA3-Personal</h1> <h1 id="owe--opportunistic-wireless-encryption-用于wpa3中的开放加密和sae相对应">OWE = Opportunistic Wireless Encryption 用于WPA3中的开放加密，和SAE相对应</h1> <h1 id="dpp--device-provisioning-protocol-又叫wifi-easy-connect">DPP = Device Provisioning Protocol ，又叫wifi easy connect</h1> <ol> <li>wpa_pairwise=TKIP CCMP</li> </ol> <p>rsn_pairwise=CCMP</p> <p>—TKIP和CCMP都是RSN中的两个数据加密算法，和WEP相对应，CCMP又叫AES</p> <p>—wpa_pairwise作用于WPA，rsn_pairwise作用于WPA2及以上，由于rsn_pairwise默认是使用的wpa_pairwise的值，所以平时只需要设置wpa_pairwise的值即可；</p> <p>—wpa_pairwise应用于单播帧，group_cipher应用于组播和广播加密算法；如果group_cipher没有设置，也会使用wpa_pairwise参数，具体参考文档：TKIP/CCMP；</p> <p>注意：</p> <p>1）当 wpa_pairwise=CCMP时， 组播广播和单播的加密方式都是CCMP的，STA只需要支持CCMP即可连接；</p> <p>2）当wpa_pairwise=CCMP TKIP时， 单播靠的是CCMP， 组播广播是靠TKIP来加密，此时所有STA必须支持TKIP加密才能连接；</p> <p>即对应关系为：</p> <p>AP：wpa_pairwise（CCMP）—STA（CCMP+TKIP）or STA（CCMP）</p> <p>AP：wpa_pairwise（CCMP+TKIP）—STA（CCMP+TKIP）</p> <p>这种组合无法连接：AP：wpa_pairwise（CCMP+TKIP）—STA（CCMP）</p> <p>单独的TKIP加密不应该存在。所以wpa_pairwise设置CCMP，STA模式下设置CCMP+TKIP可以最大程度避免兼容性问题。</p> <ol> <li>group_cipher=CCMP</li> </ol> <p>—即上面提到的组播和广播的加密方式，一般不设置，当然设置好的话可以避免一些兼容性问题，比如上面连接不了的组合在下面设置时又可以连接上：</p> <p>AP：wpa_pairwise（CCMP+TKIP）+group_cipher=CCMP —STA（CCMP）</p> <p>82.wpa_group_rekey=86400</p> <p>—过一段时间更新GTK（组临时秘钥，它用于组播数据帧和广播数据帧的加密和解密），这里更新GTK并不是重新进行一次四次握手过程，只是第3/4步重新握手。</p> <p>—CCMP时默认是一天时间：24*3600=86400秒，TKIP默认是10分钟。若时间到了，AP进入更新流程，但是STA没做好准备，比如还处在睡眠中时，这时更新失败，STA断联AP。</p> <p>—四次握手经过：PMK派生出PTK（GMK派生GTK），利用PTK来组成STA和AP之间的成对（pariwise）密钥，在个人加密中PMK就可以看出PSK，PSK就是我们WiFi的密码，PMK由PSK经hash运算生成。</p> <ol> <li>wpa_strict_rekey=1</li> </ol> <p>—是否使能任何断联的STA都会更新GTK，默认是打开的。</p> <ol> <li>wpa_group_update_count=4</li> </ol> <p>—这个值用来设置一个尝试次数，尝试在四次握手1/2失败后重新四路握手的次数，默认4次。我们在输入密码错误后总计看到4次1/2流程源于此。</p> <ol> <li>wpa_gmk_rekey=86400</li> </ol> <p>—更新GMK的时间间隔，和wpa_group_rekey类似。</p> <ol> <li>wpa_ptk_rekey=600</li> </ol> <p>—更新PTK的时间间隔，和wpa_group_rekey类似。用于减轻一些针对TKIP缺陷的攻击。PTK重建有很多驱动程序/设备的问题，对于这样的设备，惟一安全的更新PTK就是断开连接</p> <ol> <li>wpa_deny_ptk0_rekey=0</li> </ol> <p>—用来对上面hostapd和驱动之间更新PTK时问题的变通处理，简而言之就是标记什么情况下可以更新PTK。</p> <p>0：表示只要wpa_ptk_rekey被配置即生效；</p> <p>1：表示还要看看驱动显不显示支持；</p> <p>2：代表不被允许更新。</p> <ol> <li>wpa_pairwise_update_count=4</li> </ol> <p>—规定了四路握手中的1/3个帧被重试的次数，默认也是4。</p> <ol> <li>rsn_preauth=1</li> </ol> <p>—用来打开预认证功能（pre-authentication）以加速漫游的过程，这里的漫游仅针对企业级漫游，省掉了802.1x认证过程获取PMK的时间。</p> <ol> <li>rsn_preauth_interfaces=eth0</li> </ol> <p>—接受预认证帧的接口列表，以空格分隔(例如，’eth0’或’eth0wlan0wds0’)。该列表应包括用于连接到其他ap的所有接口。</p> <p>这可能包括有线接口和WDS链接。不应该添加指向STA的正常无线数据接口(例如wlan0)，因为预认证只用于当前关联的ap之外的ap。</p> <ol> <li>ieee80211w=0</li> </ol> <p>—ieee80211w是用来专门保护管理帧的协议（又叫PMF：protect managent frames），为了兼容性考虑， 有三个选项，禁用、可选、和必选 。</p> <h1 id="0--disabled-default">0 = disabled (default)</h1> <h1 id="1--optionalmanagement-frame-protection-capable">1 = optional=Management frame protection capable</h1> <h1 id="2--requiredmanagement-frame-protection-required">2 = required=Management frame protection required</h1> <p>在WPA3兼容模式时，wpa_key_mgmt=WPA-PSK SAE，ieee80211w=1</p> <p>在WPA3 only模式时，wpa_key_mgmt=SAE，ieee80211w=2</p> <ol> <li>group_mgmt_cipher=AES-128-CMAC</li> </ol> <p>—所有连接到BSS的STA也需要支持所选密码。默认的AES-128-CMAC是部署设备中通常可用的唯一选项</p> <ol> <li>beacon_prot=0</li> </ol> <p>—beacon帧保护，默认关闭，取决于ieee80211w 是否为非0值</p> <ol> <li>assoc_sa_query_max_timeout=1000</li> </ol> <p>—SA_query（Security Association Query），是80211w中的一个新的过程标准，所有支持PMF的STA必需支持SA query过程，在 STA已连接AP后，SA query request由STA发给AP，AP返回SA query response。</p> <p>assoc_sa_query_max_timeout这个时间就用来STA在发完SA query request后，等待response最大的时间。 单位是一个 beacon interval (1.024ms)</p> <p>97.ocv=1</p> <p>—ocv: Operating Channel Validation操作信道验证</p> <p>一种防止多信道中间人攻击的方法，打开这个就需要打开ieee80211w,默认是关闭。</p> <ol> <li>disable_pmksa_caching=0</li> </ol> <p>—是否使能PMKSA缓存，默认不缓存。</p> <p>说明：</p> <p>—PMKSA（ PMK Security Association ）是PMK缓存信息的名称。它对于企业级加密漫游很重要。</p> <p>—PMKSA包括AP的MAC地址、PMK的生命周期(lifetime),以及PMKID(PMK IDentifier，用于标示这个PMKSA，其值由PMK、AP的MAC地址、STA的MAC地址等信息用Hash计算得来），</p> <p>注意这里PMKID包含了STA和AP双方的mac地址。</p> <p>—当STA连接AP时，STA会根据目标AP的MAC地址判断自己是否已经缓存PMKSA信息，有的话就把该PMKID放在assoccia req/re-associa req帧里告诉AP，AP再来根据这个PMKID判断是否缓存了PMKSA。</p> <p>—这样当STA重新回到这个AP时，不用进行完整的认证过程（针对企业级加密，又可以理解成802.1x认证），直接进行四路握手就好了。</p> <ol> <li>okc=1</li> </ol> <p>—和pmksa缓存类似，也是用于企业级加密缓存的一种方式。和pmksa区别在于，OKC会将PMK在AP之间进行交换。</p> <ol> <li>sae_password=secret</li> </ol> <p>—sae_password用来单独给WPA3(SAE)加密的连接作密码。而wpa2及以前的密码还是wpa_pairwise，两者在都使能的情况下互不影响。</p> <ol> <li>sae_anti_clogging_threshold=5</li> </ol> <p>—定义了多少个SAE加密的实体在抗拥塞机制前可以同时继续;</p> <ol> <li>sae_sync=5</li> </ol> <p>—最大SAE加密错误允许发生的数量，超过这个错误就要被断联了</p> <ol> <li>sae_require_mfp=0</li> </ol> <p>—此参数可用于对所有协商使用SAE的关联强制进行MFP协商，当sae_require_mfp=1时，非SAE站点可以不使用MFP进行连接，而SAE站点需要协商MFP.</p> <ol> <li>transition_disable=0x01</li> </ol> <p>—当网络完成transition步骤时，AP可以通知经过身份验证的站点在其网络配置文件中禁用transition模式，这里的transition mode是过渡模式的意思.</p> <p>例如，一旦周围充足的AP都已经升级过来支持更安全的另一个选项， 当这个参数transition_disable被设置了，STA就会预期中将更低级别的安全模式disable掉，即禁用过渡模式，包含WEP、TKIP、和不带PMF的连接。</p> <h5 id="ieee-80211r-configuration">IEEE 802.11r configuration</h5> <ol> <li>802.11r</li> </ol> <p>—802.11r的功能是快速BSS切换（FT，Fast Basic Service Set Transition），也称为快速漫游（fast roaming）。</p> <p>802.11r是唯一可以应用在personal加密的漫游机制，且不需要四路握手，前面提到的pmksa_caching和OKC都是应用在企业级加密且需要四路握手。</p> <p>BTW：所有的漫游都不需要STA来重新获取IP地址.</p> <h5 id="neighbor-table">Neighbor table</h5> <ol> <li>neighbor table</li> </ol> <p>—邻居报告，是漫游前置步骤中的重要一环。11r一般要结合11k来使用，neighbor table是11k中的概念。</p> <p>邻居报告请求被发送到一个AP，该AP返回一个邻居报告，其中包含关于作为服务集转换候选的已知邻居APs的信息。</p> <p>邻居报告包含来自MIB中关于邻居APs的表dot11RRMNeighborReportTable的信息。这个请求/报告对使STA能够获得关于相关AP的邻居的信息，以用作潜在的漫游候选对象。</p> <h5 id="wi-fi-protected-setup-wps">Wi-Fi Protected Setup (WPS)</h5> <ol> <li>WPS功能</li> </ol> <p>—又叫WSC，用于简化STA连接AP的过程，典型的有PBC和PIN连接。</p> <p>是P2P连接的基础，和p2p连接的区别在于WPS连接前设备角色是固定的，一个是AP一个是STA；而对于p2p来说，连接前设备角色都一样，需要协商出AP（GO）。</p> <p>三、例子：一个简单的 hostapd配置文件： interface=wlan0</p> <p>driver=nl80211</p> <p>ctrl_interface_group=0</p> <p>hw_mode=g</p> <p>max_num_sta=2</p> <p>ssid=ap_wifi</p> <p>auth_algs=1</p> <p>channel=0</p> <p>#ieee80211n=1</p> <p>#ht_capab=[HT20][SHORT-GI-20]</p> <p>#vht_oper_chwidth=1</p> <p>#vht_oper_centr_freq_seg0_idx=42</p> <p>country_code=CN</p> <p>ieee80211d=1</p> <p>wpa=2</p> <p>wpa_key_mgmt=WPA-PSK</p> <p>wpa_passphrase=12345678</p> <p>rsn_pairwise=CCMP</p> <p>wpa_pairwise=CCMP</p> <p>记录完毕，后期随着深入理解后再补充完善。</p> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/AI-OPS/">AI 运维</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/hybird-coding/">混合编程历程</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/zhuan-linux-optimize/">[转]linux core optimize</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2025/airflow-for-operation/">Airflow for Operation</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker-rootfs/">Firecracker 根镜像制作</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2023/firecracker/">Firecracker 学习记录</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/istio-egress/">istio sidecar 出向劫持</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/open-url/">使用自定义浏览器协议启动应用程序</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/mac-router/">Mac 刷路由器固件</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2020/meizu-R13/">魅族路由器mini pro 修砖帖</a> </li> </ul> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 liuzheng . Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "post-ai-运维",
+        
+          title: "AI 运维",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/AI-OPS/";
+          
+        },
+      },{id: "post-混合编程历程",
+        
+          title: "混合编程历程",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/hybird-coding/";
+          
+        },
+      },{id: "post-hostapd-conf配置文件详细说明",
+        
+          title: "hostapd.conf配置文件详细说明",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/hotapd/";
+          
+        },
+      },{id: "post-转-linux-core-optimize",
+        
+          title: "[转]linux core optimize",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/zhuan-linux-optimize/";
+          
+        },
+      },{id: "post-airflow-for-operation",
+        
+          title: "Airflow for Operation",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/airflow-for-operation/";
+          
+        },
+      },{id: "post-firecracker-根镜像制作",
+        
+          title: "Firecracker 根镜像制作",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker-rootfs/";
+          
+        },
+      },{id: "post-firecracker-学习记录",
+        
+          title: "Firecracker 学习记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/firecracker/";
+          
+        },
+      },{id: "post-istio-sidecar-出向劫持",
+        
+          title: "istio sidecar 出向劫持",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/istio-egress/";
+          
+        },
+      },{id: "post-使用自定义浏览器协议启动应用程序",
+        
+          title: "使用自定义浏览器协议启动应用程序",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/open-url/";
+          
+        },
+      },{id: "post-mac-刷路由器固件",
+        
+          title: "Mac 刷路由器固件",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/mac-router/";
+          
+        },
+      },{id: "post-魅族路由器mini-pro-修砖帖",
+        
+          title: "魅族路由器mini pro 修砖帖",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/meizu-R13/";
+          
+        },
+      },{id: "post-终端访问代理系统-2",
+        
+          title: "终端访问代理系统(2)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost-iterm2-rdp/";
+          
+        },
+      },{id: "post-终端访问代理系统-1",
+        
+          title: "终端访问代理系统(1)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/Bifrost/";
+          
+        },
+      },{id: "post-angular-webpack-bundle-analyzer",
+        
+          title: "Angular webpack-bundle-analyzer",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/angylar-webpack-bundle-analyzer/";
+          
+        },
+      },{id: "post-jumpserver-docker-app",
+        
+          title: "Jumpserver Docker App",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/jumpserver-docker-app/";
+          
+        },
+      },{id: "post-luna",
+        
+          title: "Luna",
+        
+        description: "Jumpserver WebTerminal",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/luna/";
+          
+        },
+      },{id: "post-路由器diy",
+        
+          title: "路由器DIY",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/router/";
+          
+        },
+      },{id: "post-zte-h618b-openwrt-build",
+        
+          title: "ZTE H618B OpenWrt build",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2019/openwrt/";
+          
+        },
+      },{id: "post-电信天翼网关tewa750超级密码获取",
+        
+          title: "电信天翼网关TEWA750超级密码获取",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/tianyi/";
+          
+        },
+      },{id: "post-突破限制-访问其它go-package中的私有函数",
+        
+          title: "突破限制,访问其它Go package中的私有函数",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2018/call-private-functions-in-other-packages/";
+          
+        },
+      },{id: "post-make-a-db",
+        
+          title: "Make a db?",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/make-a-db/";
+          
+        },
+      },{id: "post-fxxk-aws-elasticsearch-service",
+        
+          title: "Fxxk AWS Elasticsearch service",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/Fxxk-AWS-Elasticsearch-service/";
+          
+        },
+      },{id: "post-百度网盘大文件下载",
+        
+          title: "百度网盘大文件下载",
+        
+        description: "蛋疼的速度限制",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2017/BaiduPan/";
+          
+        },
+      },{id: "post-现代运维的坑",
+        
+          title: "现代运维的坑",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/ops/";
+          
+        },
+      },{id: "post-编译golang-给go-get加进度条",
+        
+          title: "编译golang,给go get加进度条",
+        
+        description: "编译golang,给go get加进度条",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/go-make/";
+          
+        },
+      },{id: "post-kindle-dxg恢复出厂设置及刷机装字体",
+        
+          title: "kindle DXG恢复出厂设置及刷机装字体",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/kindle/";
+          
+        },
+      },{id: "post-angular使用总结",
+        
+          title: "Angular使用总结",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/Angular2/";
+          
+        },
+      },{id: "post-android-rom-sign",
+        
+          title: "Android ROM sign",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/android-rom-sign/";
+          
+        },
+      },{id: "post-sqlmap-攻击日志分析及自动化解决想法",
+        
+          title: "sqlmap 攻击日志分析及自动化解决想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/sqlmap-log-analysis/";
+          
+        },
+      },{id: "post-dom-双向绑定",
+        
+          title: "DOM 双向绑定",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/dom-data-binding/";
+          
+        },
+      },{id: "post-转-颈椎病诊治与康复指南-2010-版",
+        
+          title: "[转]颈椎病诊治与康复指南 2010 版",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2016/cervical-spondylosis/";
+          
+        },
+      },{id: "post-front-end-idea",
+        
+          title: "front-end idea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/front-end-idea/";
+          
+        },
+      },{id: "post-feel-luck",
+        
+          title: "feel luck",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/feel-luck/";
+          
+        },
+      },{id: "post-转-记录bash的操作",
+        
+          title: "[转]记录bash的操作",
+        
+        description: "简单的Linux系统用户操作行为管理方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bash-log-history/";
+          
+        },
+      },{id: "post-chicken-soup",
+        
+          title: "Chicken Soup",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/chicken-soup/";
+          
+        },
+      },{id: "post-mac-docker-manchine-问题",
+        
+          title: "Mac docker-manchine 问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac-docker-manchine/";
+          
+        },
+      },{id: "post-转-kvm-disk-performance-optimization",
+        
+          title: "[转]KVM Disk Performance Optimization",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-disk-performance-optimization/";
+          
+        },
+      },{id: "post-转-桥网络配置",
+        
+          title: "[转]桥网络配置",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/kvm-bridge/";
+          
+        },
+      },{id: "post-kvm-vnc-ubuntu",
+        
+          title: "KVM + VNC (ubuntu)",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/play-kvm-vnc-ubuntu/";
+          
+        },
+      },{id: "post-一个运维做馒头",
+        
+          title: "一个运维做馒头",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/makesteamedbread/";
+          
+        },
+      },{id: "post-",
+        
+          title: "~",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/";
+          
+        },
+      },{id: "post-转-tools-sqlmap注入工具手册",
+        
+          title: "[转]【tools】SQLMAP注入工具手册",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/sql-injection/";
+          
+        },
+      },{id: "post-mysql-slow-log",
+        
+          title: "mysql slow log",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mysql-slow-log/";
+          
+        },
+      },{id: "post-微软2016年校招探星夏令营第二题-最多约数问题",
+        
+          title: "微软2016年校招探星夏令营第二题：最多约数问题",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mstest2015july1problem2/";
+          
+        },
+      },{id: "post-activating-a-volume-group",
+        
+          title: "Activating a volume group",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/activating-a-volume-group/";
+          
+        },
+      },{id: "post-leap-second",
+        
+          title: "Leap second",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/leap-second/";
+          
+        },
+      },{id: "post-读后感-怕什么-人生本来就不确定",
+        
+          title: "读后感：《怕什么？人生本来就不确定》",
+        
+        description: "don&#39;t be afriad",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/dont-be-afriad/";
+          
+        },
+      },{id: "post-转-王小波经典语录",
+        
+          title: "[转]王小波经典语录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/wangxiaobo/";
+          
+        },
+      },{id: "post-问男人-man-ssh",
+        
+          title: "问男人 man ssh",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/man-ssh/";
+          
+        },
+      },{id: "post-goagent-docker",
+        
+          title: "goagent+docker",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/goagentdocker/";
+          
+        },
+      },{id: "post-今日vim插件收货",
+        
+          title: "今日vim插件收货",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/vim/";
+          
+        },
+      },{id: "post-转-西红柿遇上鸡蛋-只能-炒-在一起吗",
+        
+          title: "[转]西红柿遇上鸡蛋 只能“炒”在一起吗",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/eggtomato/";
+          
+        },
+      },{id: "post-运维群docker讨论",
+        
+          title: "运维群Docker讨论",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/docker/";
+          
+        },
+      },{id: "post-mac使用",
+        
+          title: "Mac使用",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/mac/";
+          
+        },
+      },{id: "post-运维群book",
+        
+          title: "运维群book",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/book/";
+          
+        },
+      },{id: "post-nginx-1-9-0-make-小白勿看",
+        
+          title: "Nginx 1.9.0 make（小白勿看）",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/nginx-190-make/";
+          
+        },
+      },{id: "post-我与地坛",
+        
+          title: "我与地坛",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ditan/";
+          
+        },
+      },{id: "post-北京",
+        
+          title: "北京",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/beijing/";
+          
+        },
+      },{id: "post-ansible-开篇",
+        
+          title: "Ansible 开篇",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible1/";
+          
+        },
+      },{id: "post-瞎掰掰",
+        
+          title: "瞎掰掰",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/xia/";
+          
+        },
+      },{id: "post-转-你值得拥有-25-个-linux-性能监控工具",
+        
+          title: "[转]你值得拥有 —— 25 个 Linux 性能监控工具",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/linux_system_moniter/";
+          
+        },
+      },{id: "post-opendrive",
+        
+          title: "OpenDrive",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/opendrive/";
+          
+        },
+      },{id: "post-robotidea",
+        
+          title: "robotIdea",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/robotidea/";
+          
+        },
+      },{id: "post-新年的感想和计划",
+        
+          title: "新年的感想和计划",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/newyear/";
+          
+        },
+      },{id: "post-gem-ssl",
+        
+          title: "gem ssl",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/gem-ssl/";
+          
+        },
+      },{id: "post-ansible-inventory",
+        
+          title: "Ansible Inventory",
+        
+        description: "Ansible Inventory",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ansible-inventory/";
+          
+        },
+      },{id: "post-ubuntu-add-ppa-error",
+        
+          title: "Ubuntu add ppa Error",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ubuntu-add-ppa-error/";
+          
+        },
+      },{id: "post-twitter-面试题-水墙",
+        
+          title: "twitter 面试题，水墙",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/twitter-watter-wall/";
+          
+        },
+      },{id: "post-关于hololens我的想法",
+        
+          title: "关于HoloLens我的想法",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hololens/";
+          
+        },
+      },{id: "post-使用-gooreplacer-block-ad",
+        
+          title: "使用 gooreplacer block ad",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/ad-blok-with-gooreplacer/";
+          
+        },
+      },{id: "post-hadoop-64-fix",
+        
+          title: "Hadoop 64 fix",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hadoop-64-fix/";
+          
+        },
+      },{id: "post-创业的合伙-翻脸-分赃-散伙法则",
+        
+          title: "创业的合伙、翻脸、分赃、散伙法则",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/entrepreneurship/";
+          
+        },
+      },{id: "post-bcm4312网卡安装",
+        
+          title: "BCM4312网卡安装",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/bcm4312/";
+          
+        },
+      },{id: "post-hbase-单机运行出的神奇的问题",
+        
+          title: "HBase 单机运行出的神奇的问题",
+        
+        description: "regionserver.HRegionServer: No master found; retry",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/hbase-single/";
+          
+        },
+      },{id: "post-转-现在上大学有用吗-看后你就明白了",
+        
+          title: "[转]现在上大学有用吗？看后你就明白了",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/universityusage/";
+          
+        },
+      },{id: "post-centos6-x64-hadoop编译",
+        
+          title: "CentOS6 x64 Hadoop编译",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/centos6_x64_hadoop_warnning/";
+          
+        },
+      },{id: "post-centos6-nginx-502-proxy-pass",
+        
+          title: "CentOS6 Nginx 502 proxy_pass",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-nginx-502-proxy_pass/";
+          
+        },
+      },{id: "post-centos6-安装python2-7-及-pip记录",
+        
+          title: "CentOS6 安装Python2.7 及 pip记录",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos6-python-pip/";
+          
+        },
+      },{id: "post-转-centos-5-centos-6下安装axel插件加速yum下载",
+        
+          title: "[转]CentOS 5 centos 6下安装Axel插件加速yum下载",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/centos/";
+          
+        },
+      },{id: "post-车-四个轮子的-研究",
+        
+          title: "车（四个轮子的！）研究",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/car/";
+          
+        },
+      },{id: "post-转-quic",
+        
+          title: "[转]QUIC",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/quic/";
+          
+        },
+      },{id: "post-实验室集群重装plan",
+        
+          title: "实验室集群重装Plan",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/linux-system-administrator/";
+          
+        },
+      },{id: "post-angular-change-interpolateprovider",
+        
+          title: "Angular change interpolateProvider",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angular-change-interpolateprovider/";
+          
+        },
+      },{id: "post-median-of-two-sorted-arrays",
+        
+          title: "Median of Two Sorted Arrays",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/median-of-two-sorted-arrays/";
+          
+        },
+      },{id: "post-add-two-numbers",
+        
+          title: "Add Two Numbers",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/add-two-numbers/";
+          
+        },
+      },{id: "post-valid-number",
+        
+          title: "Valid Number",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/valid-number/";
+          
+        },
+      },{id: "post-atoi",
+        
+          title: "atoi",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/atoi/";
+          
+        },
+      },{id: "post-two-sum",
+        
+          title: "two sum",
+        
+        description: "two sum",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/two-sum/";
+          
+        },
+      },{id: "post-make-keyboard",
+        
+          title: "make keyboard",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/make-keyboard/";
+          
+        },
+      },{id: "post-你真的会开自动档车吗",
+        
+          title: "你真的会开自动档车吗???",
+        
+        description: "你真的会开自动档车吗???",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/automatic-car/";
+          
+        },
+      },{id: "post-awk-inner-var",
+        
+          title: "awk inner var",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/awk-inner-var/";
+          
+        },
+      },{id: "post-hadoop-with-python-遇到的问题",
+        
+          title: "Hadoop with Python 遇到的问题",
+        
+        description: "Hadoop with Python 遇到的问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/hadoop-with-python-bug/";
+          
+        },
+      },{id: "post-phpmyadmin去除iframe限制",
+        
+          title: "phpmyadmin去除iframe限制",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/phpmyadmin/";
+          
+        },
+      },{id: "post-python-hbase-thrift",
+        
+          title: "Python, Hbase, Thrift",
+        
+        description: "Python, Hbase, Thrift",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/python-hbase-thrift/";
+          
+        },
+      },{id: "post-挂载-smb-盘",
+        
+          title: "挂载 smb 盘",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/daily-shell/";
+          
+        },
+      },{id: "post-某日志处理",
+        
+          title: "某日志处理",
+        
+        description: "Daily Shell",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dailyshell/";
+          
+        },
+      },{id: "post-gitwithgoagent",
+        
+          title: "gitWithGoAgent",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitwithgoagent/";
+          
+        },
+      },{id: "post-centos6-升级到-7",
+        
+          title: "CentOS6 升级到 7",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CentOS6upgradeTO7/";
+          
+        },
+      },{id: "post-淘宝前端26个字母",
+        
+          title: "淘宝前端26个字母",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/Taobao26/";
+          
+        },
+      },{id: "post-node-for-windows-install",
+        
+          title: "Node for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/nodejsInstallWin/";
+          
+        },
+      },{id: "post-supermarket",
+        
+          title: "Supermarket",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/SuperMarket/";
+          
+        },
+      },{id: "post-转-各大银行信用卡指南",
+        
+          title: "[转]各大银行信用卡指南",
+        
+        description: "各大银行信用卡指南",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/CreditCard/";
+          
+        },
+      },{id: "post-matlab-pagerank小结",
+        
+          title: "MATLAB PageRank小结",
+        
+        description: "MATLAB PageRank",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/MATLAB_PageRank/";
+          
+        },
+      },{id: "post-google突破",
+        
+          title: "Google突破",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fxxkGFW/";
+          
+        },
+      },{id: "post-转-一些教育自己的话",
+        
+          title: "[转]一些教育自己的话",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/goodlife/";
+          
+        },
+      },{id: "post-dell-服务器-sas硬盘热插拔识别问题解决",
+        
+          title: "Dell 服务器 SAS硬盘热插拔识别问题解决",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/dellhotdisk/";
+          
+        },
+      },{id: "post-转-关于i2c和spi总线协议",
+        
+          title: "[转]关于I2C和SPI总线协议",
+        
+        description: "关于I2C和SPI总线协议",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/iic&spi/";
+          
+        },
+      },{id: "post-google-html-css-style-guide",
+        
+          title: "Google HTML/CSS Style Guide",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/google-htmlcss-style-guide/";
+          
+        },
+      },{id: "post-玩坏console",
+        
+          title: "玩坏console",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/console/";
+          
+        },
+      },{id: "post-angularjs做网站的一些想法",
+        
+          title: "AngularJS做网站的一些想法",
+        
+        description: "AngularJS",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/angularjstip/";
+          
+        },
+      },{id: "post-搜索之道",
+        
+          title: "搜索之道",
+        
+        description: "搜索之道",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/How2Search/";
+          
+        },
+      },{id: "post-apache-config-记录",
+        
+          title: "Apache Config 记录",
+        
+        description: "Apache Config 记录",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/apacheConfig/";
+          
+        },
+      },{id: "post-转-network-manager的l2tp-vpn插件-可选支持ipsec",
+        
+          title: "[转]Network manager的L2TP VPN插件，可选支持IPSec",
+        
+        description: "Network manager的L2TP VPN插件，可选支持IPSec",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ubuntu-l2tp/";
+          
+        },
+      },{id: "post-windows-和-linux共存时时间不一致",
+        
+          title: "Windows 和 Linux共存时时间不一致",
+        
+        description: "Windows Linux 时时间不一致 相差8小时",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/winluxtimezone/";
+          
+        },
+      },{id: "post-git设置goagent代理",
+        
+          title: "Git设置goagent代理",
+        
+        description: "Git设置goagent代理",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gitproxy/";
+          
+        },
+      },{id: "post-win7-修复-mbr",
+        
+          title: "Win7 修复 MBR",
+        
+        description: "Win7 修复 MBR",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/fixmbr/";
+          
+        },
+      },{id: "post-虾仁松花菜",
+        
+          title: "虾仁松花菜",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/xrshc/";
+          
+        },
+      },{id: "post-转-送给准备结婚拍结婚照一些建议",
+        
+          title: "[转]送给准备结婚拍结婚照一些建议",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/merriagekey/";
+          
+        },
+      },{id: "post-转-孩子9歲前-父母別做的7件事",
+        
+          title: "[转]孩子9歲前 父母別做的7件事",
+        
+        description: "孩子9歲前 父母別做的7件事",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ParantsCantDo/";
+          
+        },
+      },{id: "post-ruby-for-windows-install",
+        
+          title: "Ruby for windows Install",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/ruby/";
+          
+        },
+      },{id: "post-第一篇博文",
+        
+          title: "第一篇博文",
+        
+        description: "jekyll初步构建",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/first/";
+          
+        },
+      },{id: "post-gentoo集群架设-3",
+        
+          title: "Gentoo集群架设（3）",
+        
+        description: "Gentoo集群架设（3） 配置buildhost",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster3/";
+          
+        },
+      },{id: "post-gentoo集群架设-2",
+        
+          title: "Gentoo集群架设（2）",
+        
+        description: "Gentoo集群架设（2） 分布式编译emerge",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster2/";
+          
+        },
+      },{id: "post-gentoo集群架设-1",
+        
+          title: "Gentoo集群架设（1）",
+        
+        description: "Gentoo集群架设（1） 安装系统",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2014/gentooCluster1/";
+          
+        },
+      },{id: "post-转-怎样花两年去面试一个人",
+        
+          title: "[转]怎样花两年去面试一个人",
+        
+        description: "怎样花两年去面试一个人",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2012/audition1/";
+          
+        },
+      },{id: "post-转-利用-zsync-更新已有的-ubuntu-iso-镜像",
+        
+          title: "[转]利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        
+        description: "利用 Zsync 更新已有的 Ubuntu ISO 镜像",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/Zsync3Ubuntu/";
+          
+        },
+      },{id: "post-转-linux中matlab的中文乱码问题",
+        
+          title: "[转]linux中matlab的中文乱码问题",
+        
+        description: "linux中matlab的中文乱码问题",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/matlabLM/";
+          
+        },
+      },{id: "post-ubuntu-下-maple-乱码解决方案",
+        
+          title: "ubuntu 下 Maple 乱码解决方案",
+        
+        description: "ubuntu 下 Maple 乱码解决方案",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2011/mapleLM/";
+          
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%69%75%7A%68%65%6E%67%37%31%32@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/liuzheng", "_blank");
+        },
+      },{
+        id: 'social-x',
+        title: 'X',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://twitter.com/liuzheng", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
