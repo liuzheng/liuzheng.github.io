@@ -2,15 +2,11 @@
 <div align="center">
 
   <!-- markdownlint-disable-next-line -->
-  # Chirpy Jekyll Theme
+  # liuzheng's blog
 
-  A minimal, responsive, and feature-rich Jekyll theme for technical writing.
+  liuzheng 的个人博客与作品集，源码托管于 GitHub Pages，在线访问：[https://ilz.me](https://ilz.me)。
 
-  [![CI](https://img.shields.io/github/actions/workflow/status/cotes2020/jekyll-theme-chirpy/ci.yml?logo=github)][ci]&nbsp;
-  [![Codacy Badge](https://img.shields.io/codacy/grade/4e556876a3c54d5e8f2d2857c4f43894?logo=codacy)][codacy]&nbsp;
-  [![GitHub license](https://img.shields.io/github/license/cotes2020/jekyll-theme-chirpy?color=goldenrod)][license]&nbsp;
-  [![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy?&logo=RubyGems&logoColor=ghostwhite&label=gem&color=orange)][gem]&nbsp;
-  [![Open in Dev Containers](https://img.shields.io/badge/Dev_Containers-Open-deepskyblue?logo=linuxcontainers)][open-container]
+  本项目基于 [al-folio](https://github.com/alshedivat/al-folio) 构建，使用 Jekyll 和 Tailwind CSS，包含博客文章、项目、课程、图书与学术论文等内容。
 
   [**Live Demo** →][demo]
 
@@ -18,67 +14,47 @@
 
 </div>
 
-## Features
+## 本地开发
 
-- Dark Theme
-- Localized UI language
-- Pinned Posts on Home Page
-- Hierarchical Categories
-- Trending Tags
-- Table of Contents
-- Last Modified Date
-- Syntax Highlighting
-- Mathematical Expressions
-- Mermaid Diagrams & Flowcharts
-- Dark Mode Images
-- Embed Media
-- Comment Systems
-- Built-in Search
-- Atom Feeds
-- PWA
-- Web Analytics
-- SEO & Performance Optimization
+确保已安装 Ruby、Bundler 和 Node.js。
 
-## Documentation
+```bash
+bundle install
+npm install
+bundle exec jekyll serve --livereload
+```
 
-To learn how to use, develop, and upgrade the project, please refer to the [Wiki][wiki].
+本地预览地址通常为 `http://127.0.0.1:4000/`。
 
-## Contributing
+## 构建与检查
 
-Contributions (_pull requests_, _issues_, and _discussions_) are what make the open-source community such an amazing place
-to learn, inspire, and create. Any contributions you make are greatly appreciated.
-For details, see the "[Contributing Guidelines][contribute-guide]".
+```bash
+bundle exec jekyll build
+npm run lint:prettier
+npm run lint:style-contract
+```
 
-## Credits
+## 部署
 
-### Contributors
+仓库使用 GitHub Pages 部署。内容更新合并到默认分支后，由 GitHub Actions 自动构建并发布到 [ilz.me](https://ilz.me)。
 
-Thanks to [all the contributors][contributors] involved in the development of the project!
+## 内容目录
 
-[![all-contributors](https://contrib.rocks/image?repo=cotes2020/jekyll-theme-chirpy&columns=16)][contributors]
-<sub> — Made with [contrib.rocks](https://contrib.rocks)</sub>
+- 博客文章：[_posts](_posts)
+- 项目展示：[_projects](_projects)
+- 课程资料：[_teachings](_teachings)
+- 图书记录：[_books](_books)
+- 论文文献：[_bibliography](_bibliography)
+- 网站配置：[_config.yml](_config.yml)
 
-### Third-Party Assets
+## 许可证
 
-This project is built on the [Jekyll][jekyllrb] ecosystem and some [great libraries][lib], and is developed using [VS Code][vscode] as well as tools provided by [JetBrains][jetbrains] under a non-commercial open-source software license.
+本站源码遵循仓库中的 [MIT License](LICENSE)。页面所含文章、项目与个人作品的版权归原作者所有。
 
-The avatar and favicon for the project's website are from [ClipartMAX][clipartmax].
+## 致谢
 
-## License
+- [al-folio](https://github.com/alshedivat/al-folio)
+- [Jekyll](https://jekyllrb.com/) 
+- [GitHub Pages](https://pages.github.com/)
 
-This project is published under [MIT License][license].
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[ci]: https://github.com/cotes2020/jekyll-theme-chirpy/actions/workflows/ci.yml?query=event%3Apush+branch%3Amaster
-[codacy]: https://app.codacy.com/gh/cotes2020/jekyll-theme-chirpy/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade
-[license]: https://github.com/cotes2020/jekyll-theme-chirpy/blob/master/LICENSE
-[open-container]: https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/cotes2020/jekyll-theme-chirpy
-[jekyllrb]: https://jekyllrb.com/
-[clipartmax]: https://www.clipartmax.com/middle/m2i8b1m2K9Z5m2K9_ant-clipart-childrens-ant-cute/
 [demo]: https://cotes2020.github.io/chirpy-demo/
-[wiki]: https://github.com/cotes2020/jekyll-theme-chirpy/wiki
-[contribute-guide]: https://github.com/cotes2020/jekyll-theme-chirpy/blob/master/docs/CONTRIBUTING.md
-[contributors]: https://github.com/cotes2020/jekyll-theme-chirpy/graphs/contributors
-[lib]: https://github.com/cotes2020/chirpy-static-assets
-[vscode]: https://code.visualstudio.com/
-[jetbrains]: https://www.jetbrains.com/?from=jekyll-theme-chirpy
