@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>倒着推：原来有几个苹果？</title>
+<style>
+  html { background: #f8f3eb; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: clamp(10px, 3vw, 24px) clamp(8px, 2.4vw, 20px);
+    box-sizing: border-box;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255, 226, 178, .62) 0%, rgba(255, 226, 178, 0) 36%),
+      radial-gradient(circle at 94% 100%, rgba(186, 231, 200, .52) 0%, rgba(186, 231, 200, 0) 34%),
+      #f8f3eb;
+  }
+</style>
+</head>
+<body>
+<div class="al-lesson">
+<style>
+  .al-lesson {
+    --al-ink: #36251d;
+    --al-muted: #7d6352;
+    --al-paper: #fffdf8;
+    --al-line: #f2dfc8;
+    max-width: 920px;
+    margin: 0 auto;
+    color: var(--al-ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+  .al-lesson *,
+  .al-lesson *::before,
+  .al-lesson *::after { box-sizing: border-box; }
+  .al-lesson h2,
+  .al-lesson h3,
+  .al-lesson p { margin: 0; }
+  .al-lesson button { font-family: inherit; }
+  .al-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+  .al-shell {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(12px, 3.2vw, 30px);
+    border: 1px solid #f3ddc2;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #fff9ee 0%, #fffdf8 48%, #fff2e2 100%);
+    box-shadow: 0 22px 48px -30px rgba(120, 68, 28, .48), 0 3px 8px rgba(120, 68, 28, .05);
+  }
+  .al-shell::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -90px;
+    right: -70px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 193, 112, .34) 0%, rgba(255, 193, 112, 0) 70%);
+    pointer-events: none;
+  }
+  .al-shell::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    bottom: -110px;
+    left: -72px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(138, 216, 166, .25) 0%, rgba(138, 216, 166, 0) 70%);
+    pointer-events: none;
+  }
+  .al-shell > * { position: relative; z-index: 1; }
+
+  .al-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid #f2d2aa;
+    border-radius: 999px;
+    background: rgba(255, 232, 204, .78);
+    color: #98441b;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.55;
+    letter-spacing: .02em;
+  }
+  .al-mini-fruit { width: 16px; height: 16px; display: block; flex: 0 0 auto; }
+  .al-title {
+    margin-top: 10px !important;
+    color: #33221b;
+    font-size: clamp(26px, 4.15vw, 36px);
+    font-weight: 850;
+    line-height: 1.32;
+    letter-spacing: -.01em;
+  }
+  .al-title-hi {
+    color: #c44728;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, transparent 66%, rgba(255, 208, 121, .62) 66%, rgba(255, 208, 121, .62) 94%, transparent 94%);
+    white-space: nowrap;
+  }
+
+  .al-story {
+    display: grid;
+    grid-template-columns: .95fr auto 1.3fr auto .82fr;
+    align-items: stretch;
+    gap: clamp(4px, 1vw, 9px);
+    margin-top: 16px;
+  }
+  .al-plot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 9px 8px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    text-align: center;
+    line-height: 1.48;
+  }
+  .al-plot-blue { background: #edf5ff; border-color: #d5e5fb; }
+  .al-plot-orange { background: #fff4e3; border-color: #fbe0ba; }
+  .al-plot-green { background: #ebf8ef; border-color: #c9ead3; }
+  .al-who { font-size: clamp(13px, 1.75vw, 14.5px); font-weight: 850; }
+  .al-plot-blue .al-who { color: #215b9f; }
+  .al-plot-orange .al-who { color: #a14c0c; }
+  .al-plot-green .al-who { color: #1d7345; }
+  .al-what { color: #574337; font-size: clamp(13px, 1.75vw, 14.5px); font-weight: 600; }
+  .al-plot-arrow { align-self: center; color: #c7a887; font-size: 18px; font-weight: 800; line-height: 1; }
+
+  .al-progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 15px 0 12px;
+    padding: 5px;
+    border-radius: 18px;
+    background: #f7ecdc;
+  }
+  .al-progress button {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 4px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: #846655;
+    font-size: clamp(13px, 1.9vw, 14px);
+    font-weight: 750;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .al-progress button:hover { color: #5b3b28; background: rgba(255, 255, 255, .48); }
+  .al-progress button[aria-current="step"] {
+    background: #fffdf8;
+    color: #a13f22;
+    box-shadow: 0 2px 9px rgba(122, 75, 35, .13);
+  }
+  .al-pnum {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: rgba(166, 121, 86, .16);
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .al-progress button[aria-current="step"] .al-pnum { background: #e26642; color: #fff; }
+
+  .al-stage {
+    min-height: 410px;
+    padding: clamp(14px, 2.7vw, 26px);
+    border: 1px solid #f3e2cd;
+    border-radius: 24px;
+    background: #fffefb;
+    box-shadow: 0 14px 28px -24px rgba(110, 68, 35, .35), inset 0 1px 0 #fff;
+  }
+  .al-stage-in { animation: alStageIn .32s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes alStageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .al-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 850;
+    line-height: 1.55;
+    letter-spacing: .03em;
+  }
+  .al-kicker-orange { color: #a34512; background: #ffe7cf; }
+  .al-kicker-blue { color: #1b5fa4; background: #e0eeff; }
+  .al-kicker-green { color: #186b42; background: #dbf4e4; }
+  .al-title3 {
+    margin-top: 9px !important;
+    color: var(--al-ink);
+    font-size: clamp(21px, 3.15vw, 28px);
+    font-weight: 850;
+    line-height: 1.4;
+    letter-spacing: -.005em;
+  }
+  .al-hl-orange { color: #c95115; }
+  .al-hl-blue { color: #1c64af; }
+  .al-hl-green { color: #19784b; }
+
+  .al-start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 356px;
+    text-align: center;
+  }
+  .al-start .al-title3 { margin-top: 10px !important; }
+  .al-basket {
+    width: clamp(188px, 31vw, 232px);
+    margin: 7px auto 5px;
+    line-height: 0;
+  }
+  .al-basket svg { display: block; width: 100%; height: auto; }
+  .al-lead {
+    max-width: 590px;
+    color: #5d4638;
+    font-size: clamp(15.5px, 2.15vw, 17.5px);
+    line-height: 1.8;
+  }
+  .al-lead strong { color: #19784b; font-weight: 850; }
+  .al-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 13px;
+    padding: 7px 14px;
+    border: 1px dashed #edc887;
+    border-radius: 14px;
+    background: #fffaed;
+    color: #6b4e30;
+    font-size: clamp(13.5px, 1.95vw, 15px);
+    line-height: 1.6;
+  }
+  .al-tip-label {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #ffe2ac;
+    color: #8b4d0e;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .02em;
+  }
+  .al-tip b { color: #bf4a13; font-weight: 850; }
+
+  .al-viz {
+    margin-top: 14px;
+    padding: clamp(10px, 2vw, 18px);
+    border: 1px solid #f5e2c8;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fffbf4 0%, #fff7eb 100%);
+  }
+  .al-viz-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 11px;
+    color: #7e604b;
+    font-size: clamp(13px, 1.8vw, 14px);
+    font-weight: 750;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .al-viz-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
+  .al-dot-orange { background: #ec9640; }
+  .al-dot-blue { background: #5c9ee6; }
+  .al-dot-green { background: #55b77a; }
+  .al-halves {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(4px, 1.2vw, 12px);
+  }
+  .al-half {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: clamp(8px, 1.5vw, 15px) clamp(6px, 1.3vw, 13px) clamp(8px, 1.35vw, 12px);
+    border: 1.5px solid #f1dfc5;
+    border-radius: clamp(14px, 2.2vw, 19px);
+    background: rgba(255, 253, 248, .86);
+    box-shadow: 0 3px 0 rgba(203, 164, 117, .12);
+  }
+  .al-box-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3em;
+    color: #684b39;
+    font-size: clamp(13px, 1.6vw, 15px);
+    font-weight: 800;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .al-eqmark {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: clamp(22px, 3vw, 32px);
+    height: clamp(22px, 3vw, 32px);
+    border-radius: 50%;
+    background: #ffe9c8;
+    color: #a85b11;
+    font-size: clamp(14px, 2vw, 18px);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .al-tokens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(3px, .9vw, 10px);
+    width: 100%;
+    max-width: 216px;
+    margin: 4px auto 6px;
+  }
+  .al-token {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 62px;
+    aspect-ratio: 1 / 1;
+    justify-self: center;
+    border: 2px solid transparent;
+    border-radius: clamp(11px, 1.8vw, 17px);
+  }
+  .al-fruit { display: block; width: 78%; height: auto; filter: drop-shadow(0 2px 1.5px rgba(92, 35, 18, .17)); }
+  .al-token.al-orange { background: #ffe8c8; border-color: #f2b568; }
+  .al-token.al-blue { background: #e1efff; border-color: #9cc3f3; }
+  .al-token.al-green { background: #e0f5e7; border-color: #92d4a7; }
+  .al-token.al-gold {
+    z-index: 2;
+    background: #fff3d1;
+    border-color: #e8a43a;
+    border-style: dashed;
+    box-shadow: 0 0 0 3px rgba(244, 181, 74, .17);
+    animation: alReturn .5s .1s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .al-token.al-extra {
+    z-index: 2;
+    background: #ffdfb5;
+    border-color: #e3973f;
+  }
+  .al-token.al-gold::after,
+  .al-token.al-extra::after {
+    content: "+1";
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    padding: 2px 5px;
+    border: 2px solid #fffbf4;
+    border-radius: 999px;
+    background: #e58a1c;
+    color: #fff;
+    font-family: ui-rounded, system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: .01em;
+  }
+  .al-token.al-extra::after { background: #d45a19; }
+  @keyframes alReturn {
+    0% { opacity: .35; transform: scale(.82) rotate(-5deg); }
+    62% { opacity: 1; transform: scale(1.07) rotate(2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  .al-box-count {
+    color: #5a4032;
+    font-size: clamp(12.5px, 1.58vw, 15px);
+    font-weight: 750;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .al-box-count b { color: #b94b13; font-weight: 850; }
+  .al-box-count strong { color: #c44e15; font-size: 1.14em; font-weight: 900; }
+  .al-half-blue .al-box-count strong { color: #1c64af; }
+  .al-half-final .al-box-count b { color: #b94b13; }
+  .al-half-final .al-box-count strong { color: #19784b; }
+
+  .al-thinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .al-think {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    border: 1px solid #f1e1cc;
+    border-radius: 17px;
+    background: #fffcf7;
+  }
+  .al-num {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 27px;
+    height: 27px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #ffe3c1;
+    color: #9f4210;
+    font-size: 14px;
+    font-weight: 850;
+    line-height: 1;
+  }
+  .al-think-blue .al-num { background: #dcebff; color: #1c5fa6; }
+  .al-think-body { min-width: 0; }
+  .al-think-body > p:first-child { color: #4a352a; font-size: clamp(15px, 2.05vw, 16.5px); font-weight: 650; line-height: 1.65; }
+  .al-think-body p b { color: #b74813; font-weight: 850; }
+  .al-think-blue .al-think-body p b { color: #1b60a9; }
+  .al-eq {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin-top: 3px;
+    color: #2f211b;
+    font-family: "SF Pro Rounded", ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: clamp(26px, 3.2vw, 32px);
+    font-weight: 850;
+    line-height: 1.38;
+    letter-spacing: .01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .al-eq strong { color: #d25319; font-weight: 900; }
+  .al-think-blue .al-eq strong { color: #1c64af; }
+  .al-unit { margin-left: 1px; color: #876a57; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: .5em; font-weight: 700; }
+  .al-note { margin-top: 2px !important; color: #876b59; font-size: clamp(13px, 1.75vw, 14px); line-height: 1.62; }
+  .al-note-strong { color: #476985; font-weight: 650; }
+
+  .al-result {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 11px;
+    padding: 9px 14px;
+    border: 1.5px solid #a8ddb9;
+    border-radius: 16px;
+    background: #eaf8ef;
+    color: #17633f;
+    font-size: clamp(15.5px, 2.15vw, 18.5px);
+    font-weight: 750;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .al-result strong { color: #157043; font-size: 1.36em; font-weight: 900; line-height: 1; }
+  .al-result-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2b9a64; color: #fff; font-size: 13px; font-weight: 900; line-height: 1; }
+  .al-result-final {
+    border-color: #f1c373;
+    background: linear-gradient(90deg, #fff5de 0%, #ffedda 100%);
+    color: #743c0c;
+    font-size: clamp(16px, 2.3vw, 19px);
+  }
+  .al-result-final strong { color: #cf4423; font-size: 1.52em; }
+  .al-party { font-size: 1.18em; line-height: 1; }
+
+  .al-checks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .al-check {
+    --al-check: #5a9ce4;
+    padding: 10px 12px 11px;
+    border: 1px solid #f0e2cf;
+    border-top: 3px solid var(--al-check);
+    border-radius: 15px;
+    background: #fffdf8;
+    text-align: left;
+  }
+  .al-check-blue { --al-check: #5a9ce4; }
+  .al-check-orange { --al-check: #eea04a; }
+  .al-check-green { --al-check: #5bb87d; }
+  .al-check-title { display: flex; align-items: center; gap: 5px; color: #624a3b; font-size: clamp(13px, 1.55vw, 14px); font-weight: 800; line-height: 1.55; }
+  .al-check-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--al-check); }
+  .al-check-eq {
+    margin-top: 3px;
+    color: #2f211b;
+    font-family: "SF Pro Rounded", ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: clamp(21px, 2.65vw, 27px);
+    font-weight: 850;
+    line-height: 1.4;
+    letter-spacing: .005em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .al-check-eq span { margin-left: 3px; color: #8b6e5b; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: .5em; font-weight: 700; }
+  .al-check p { margin-top: 2px !important; color: #816655; font-size: clamp(13px, 1.55vw, 13.5px); line-height: 1.58; }
+
+  .al-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+  }
+  .al-counter { flex: 1 1 auto; color: #997a64; font-size: 13px; font-weight: 750; letter-spacing: .06em; text-align: center; font-variant-numeric: tabular-nums; }
+  .al-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 21px;
+    border: 0;
+    border-radius: 999px;
+    font-size: clamp(14.5px, 2vw, 16px);
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, opacity .16s ease;
+  }
+  .al-btn-ghost { border: 1.5px solid #ead3b7; background: #fff9ef; color: #725340; padding: 0 17px; }
+  .al-btn-ghost:hover:not(:disabled) { background: #fff3e1; transform: translateY(-1px); }
+  .al-btn-primary {
+    background: linear-gradient(135deg, #d95737 0%, #bd3e24 100%);
+    color: #fff;
+    box-shadow: 0 9px 17px -9px rgba(176, 55, 29, .72), inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+  .al-btn-primary:hover:not(:disabled) { filter: brightness(1.045); transform: translateY(-1px); box-shadow: 0 11px 19px -9px rgba(176, 55, 29, .75), inset 0 1px 0 rgba(255, 255, 255, .22); }
+  .al-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+  .al-btn:disabled { opacity: .32; cursor: not-allowed; box-shadow: none; }
+  .al-btn:focus-visible,
+  .al-progress button:focus-visible { outline: 3px solid #efb35b; outline-offset: 3px; }
+
+  .al-footnote {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: #8a6a54;
+    font-size: clamp(12.5px, 1.65vw, 13.5px);
+    line-height: 1.65;
+    text-align: center;
+  }
+  .al-footnote strong { color: #72513a; font-weight: 800; }
+  .al-footnote-icon { flex: 0 0 auto; line-height: 1.65; }
+
+  @media (max-width: 700px) {
+    .al-thinks { grid-template-columns: 1fr; }
+    .al-checks { grid-template-columns: 1fr; gap: 7px; }
+    .al-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 8px 11px; }
+    .al-check-title { grid-column: 1; grid-row: 1; }
+    .al-check-eq { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; font-size: clamp(20px, 5.2vw, 24px); }
+    .al-check p { grid-column: 1; grid-row: 2; margin-top: 0 !important; }
+  }
+  @media (max-width: 430px) {
+    .al-shell { border-radius: 24px; }
+    .al-stage { border-radius: 20px; }
+    .al-progress { gap: 3px; padding: 4px; border-radius: 16px; }
+    .al-progress button { padding: 8px 1px; gap: 3px; }
+    .al-pnum { width: 16px; height: 16px; font-size: 10px; }
+    .al-plot { padding: 7px 4px; border-radius: 13px; }
+    .al-plot-arrow { font-size: 14px; }
+    .al-controls { gap: 6px; }
+    .al-btn { min-height: 44px; padding: 0 15px; }
+    .al-btn-ghost { padding: 0 12px; }
+    .al-counter { font-size: 12px; letter-spacing: 0; }
+  }
+  @media (max-width: 350px) {
+    .al-pnum { display: none; }
+    .al-progress button { gap: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .al-stage-in, .al-token.al-gold { animation: none !important; }
+    .al-btn, .al-progress button { transition: none !important; }
+  }
+</style>
+
+<svg class="al-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="alAppleFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff765e"/>
+      <stop offset="1" stop-color="#e6353f"/>
+    </linearGradient>
+    <symbol id="al-apple" viewBox="0 0 64 64">
+      <path d="M33 21 C33 15 34 10 37 6" fill="none" stroke="#8b593b" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M36 15 C39 7 48 4 57 6 C55 15 46 21 36 17 Z" fill="#58b970"/>
+      <path d="M40 15 C44 12 49 10 53 8" fill="none" stroke="#a6e0a4" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>
+      <path d="M32 20 C27 12 13 12 8 24 C2 38 9 54 20 59 C26 62 30 59 32 56 C34 59 38 62 44 59 C55 54 62 38 56 24 C51 12 37 12 32 20 Z" fill="url(#alAppleFill)"/>
+      <ellipse cx="19" cy="30" rx="5.2" ry="9" transform="rotate(22 19 30)" fill="#fff" opacity=".3"/>
+      <circle cx="25" cy="22" r="1.8" fill="#fff" opacity=".28"/>
+    </symbol>
+    <linearGradient id="alBasketFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4c681"/>
+      <stop offset="1" stop-color="#d79754"/>
+    </linearGradient>
+    <clipPath id="alBasketClip">
+      <path d="M28 96 C33 136 56 166 82 175 C105 181 155 181 178 175 C204 166 227 136 232 96 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="al-shell">
+  <header class="al-head">
+    <div class="al-eyebrow">
+      <svg class="al-mini-fruit" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#al-apple"></use></svg>
+      <span>一年级 · 数形结合 · 倒推小课堂</span>
+    </div>
+    <h2 class="al-title">倒着想一想，<span class="al-title-hi">原来有几个苹果？</span></h2>
+    <div class="al-story" aria-label="题目中的三件事">
+      <div class="al-plot al-plot-blue"><span class="al-who">👦 小明</span><span class="al-what">拿走一半</span></div>
+      <span class="al-plot-arrow" aria-hidden="true">→</span>
+      <div class="al-plot al-plot-orange"><span class="al-who">👧 小红</span><span class="al-what">拿走剩下的一半多1个</span></div>
+      <span class="al-plot-arrow" aria-hidden="true">→</span>
+      <div class="al-plot al-plot-green"><span class="al-who">🧺 最后</span><span class="al-what">还剩2个</span></div>
+    </div>
+  </header>
+
+  <nav class="al-progress" aria-label="倒推步骤">
+    <button type="button" data-step="0" aria-current="step"><span class="al-pnum">1</span><span>最后剩下</span></button>
+    <button type="button" data-step="1"><span class="al-pnum">2</span><span>倒推小红</span></button>
+    <button type="button" data-step="2"><span class="al-pnum">3</span><span>倒推小明</span></button>
+    <button type="button" data-step="3"><span class="al-pnum">4</span><span>回头检查</span></button>
+  </nav>
+
+  <div class="al-stage" id="alStage" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="al-controls">
+    <button type="button" class="al-btn al-btn-ghost" id="alPrev" aria-label="回到上一步">← 上一步</button>
+    <span class="al-counter" id="alCounter" aria-hidden="true">1 / 4</span>
+    <button type="button" class="al-btn al-btn-primary" id="alNext">倒推第一步 →</button>
+  </div>
+
+  <div class="al-footnote">
+    <span class="al-footnote-icon" aria-hidden="true">💡</span>
+    <span><strong>倒推小口诀：</strong>多拿的，先还回去；拿走一半，就补回同样多。</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('alStage');
+  var prevBtn = document.getElementById('alPrev');
+  var nextBtn = document.getElementById('alNext');
+  var counter = document.getElementById('alCounter');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.al-progress button'));
+  var current = 0;
+
+  var FRUIT = '<svg class="al-fruit" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#al-apple"></use></svg>';
+
+  function tokens(tones) {
+    return '<div class="al-tokens">' + tones.map(function (tone) {
+      return '<span class="al-token al-' + tone + '" aria-hidden="true">' + FRUIT + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var BASKET = ''
+    + '<svg viewBox="0 0 260 194" aria-hidden="true" focusable="false">'
+    + '<ellipse cx="130" cy="183" rx="82" ry="7" fill="#b27c52" opacity=".16"/>'
+    + '<path d="M51 92 C51 2 209 2 209 92" fill="none" stroke="#c18a54" stroke-width="13" stroke-linecap="round"/>'
+    + '<path d="M55 84 C59 12 199 10 205 82" fill="none" stroke="#e1b27f" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>'
+    + '<ellipse cx="130" cy="94" rx="93" ry="25" fill="#925a35"/>'
+    + '<ellipse cx="130" cy="94" rx="82" ry="17" fill="#6f4028" opacity=".55"/>'
+    + '<use href="#al-apple" x="67" y="20" width="82" height="82"></use>'
+    + '<use href="#al-apple" x="113" y="27" width="84" height="84"></use>'
+    + '<g clip-path="url(#alBasketClip)">'
+    + '<path d="M28 96 C33 136 56 166 82 175 C105 181 155 181 178 175 C204 166 227 136 232 96 Z" fill="url(#alBasketFill)"/>'
+    + '<g fill="none" stroke="#a6632e" stroke-width="4" stroke-linecap="round" opacity=".3">'
+    + '<path d="M49 94 L82 184"/><path d="M76 94 L104 184"/><path d="M104 94 L130 188"/><path d="M132 94 L156 188"/><path d="M160 94 L183 184"/><path d="M187 94 L206 178"/><path d="M212 94 L224 152"/>'
+    + '</g>'
+    + '<g fill="none" stroke="#ffe3af" stroke-width="4" stroke-linecap="round" opacity=".43">'
+    + '<path d="M28 124 C72 142 188 142 232 124"/><path d="M38 148 C86 164 174 164 222 148"/><path d="M56 166 C100 176 160 176 204 166"/>'
+    + '</g>'
+    + '</g>'
+    + '<path d="M28 96 C33 136 56 166 82 175 C105 181 155 181 178 175 C204 166 227 136 232 96" fill="none" stroke="#b36f37" stroke-width="3"/>'
+    + '<rect x="22" y="82" width="216" height="32" rx="16" fill="#f5c886" stroke="#b7753d" stroke-width="3"/>'
+    + '<path d="M43 98 H217" fill="none" stroke="#d09253" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10" opacity=".9"/>'
+    + '</svg>';
+
+  function viewStart() {
+    return ''
+      + '<div class="al-stage-in al-start">'
+      + '  <span class="al-kicker al-kicker-green">先看最后</span>'
+      + '  <h3 class="al-title3">篮子里，只剩下 <span class="al-hl-green">2个</span> 苹果。</h3>'
+      + '  <div class="al-basket" role="img" aria-label="篮子里装着最后剩下的2个苹果">' + BASKET + '</div>'
+      + '  <p class="al-lead">这是故事的结尾。要求原来的苹果数，就从这 <strong>2个</strong> 出发，<strong>倒着走</strong>，把拿走的苹果请回来。</p>'
+      + '  <div class="al-tip"><span class="al-tip-label">小秘诀</span><span>遇到“拿走”，倒着想就是 <b>“放回来”</b>。</span></div>'
+      + '</div>';
+  }
+
+  function viewUndoHong() {
+    return ''
+      + '<div class="al-stage-in">'
+      + '  <span class="al-kicker al-kicker-orange">倒推第一步</span>'
+      + '  <h3 class="al-title3">小红拿之前，篮子里有 <span class="al-hl-orange">几个</span>？</h3>'
+      + '  <div class="al-viz">'
+      + '    <div class="al-viz-head"><span class="al-viz-dot al-dot-orange"></span><span>把小红拿之前的苹果，平均分成两半</span></div>'
+      + '    <div class="al-halves">'
+      + '      <div class="al-half">'
+      + '        <div class="al-box-label">小红拿走的一半</div>'
+      +         tokens(['orange', 'orange', 'orange'])
+      + '        <div class="al-box-count">3个</div>'
+      + '      </div>'
+      + '      <div class="al-eqmark" aria-hidden="true">=</div>'
+      + '      <div class="al-half">'
+      + '        <div class="al-box-label">另一半</div>'
+      +         tokens(['gold', 'green', 'green'])
+      + '        <div class="al-box-count">放回 <b>1</b> 个 + 剩 <b>2</b> 个 = <strong>3</strong> 个</div>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-thinks">'
+      + '    <div class="al-think al-think-orange">'
+      + '      <span class="al-num">1</span>'
+      + '      <div class="al-think-body">'
+      + '        <p>小红多拿了 <b>1个</b>，先把它 <b>放回来</b>。</p>'
+      + '        <div class="al-eq">2 + 1 = <strong>3</strong><span class="al-unit">个</span></div>'
+      + '        <p class="al-note">这3个，正好是其中一半。</p>'
+      + '      </div>'
+      + '    </div>'
+      + '    <div class="al-think al-think-orange">'
+      + '      <span class="al-num">2</span>'
+      + '      <div class="al-think-body">'
+      + '        <p>一半是3个，另一半也是3个。</p>'
+      + '        <div class="al-eq">3 + 3 = <strong>6</strong><span class="al-unit">个</span></div>'
+      + '        <p class="al-note">两半合起来，就是小红拿之前的苹果。</p>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-result"><span class="al-result-icon" aria-hidden="true">✓</span><span>所以，小红拿之前有 <strong>6个</strong> 苹果。</span></div>'
+      + '</div>';
+  }
+
+  function viewUndoMing() {
+    return ''
+      + '<div class="al-stage-in">'
+      + '  <span class="al-kicker al-kicker-blue">倒推第二步</span>'
+      + '  <h3 class="al-title3">小明拿之前，也就是<span class="al-hl-blue">原来</span>，有几个？</h3>'
+      + '  <div class="al-viz">'
+      + '    <div class="al-viz-head"><span class="al-viz-dot al-dot-blue"></span><span>小明拿走一半，剩下的6个就是另一半</span></div>'
+      + '    <div class="al-halves">'
+      + '      <div class="al-half al-half-blue">'
+      + '        <div class="al-box-label">小明拿走的一半</div>'
+      +         tokens(['blue', 'blue', 'blue', 'blue', 'blue', 'blue'])
+      + '        <div class="al-box-count"><strong>6</strong> 个</div>'
+      + '      </div>'
+      + '      <div class="al-eqmark" aria-hidden="true">=</div>'
+      + '      <div class="al-half">'
+      + '        <div class="al-box-label">小明走后剩下的另一半</div>'
+      +         tokens(['green', 'green', 'green', 'green', 'green', 'green'])
+      + '        <div class="al-box-count"><strong>6</strong> 个</div>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-thinks">'
+      + '    <div class="al-think al-think-blue">'
+      + '      <span class="al-num">1</span>'
+      + '      <div class="al-think-body">'
+      + '        <p>小明拿走了一半，剩下的 <b>6个</b> 就是 <b>另一半</b>。</p>'
+      + '        <p class="al-note al-note-strong">两半一样多，所以小明拿走的也是6个。</p>'
+      + '      </div>'
+      + '    </div>'
+      + '    <div class="al-think al-think-blue">'
+      + '      <span class="al-num">2</span>'
+      + '      <div class="al-think-body">'
+      + '        <p>把小明拿走的那一半，<b>补回来</b>。</p>'
+      + '        <div class="al-eq">6 + 6 = <strong>12</strong><span class="al-unit">个</span></div>'
+      + '        <p class="al-note">两半合起来，就是原来的苹果。</p>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-result al-result-final"><span class="al-party" aria-hidden="true">🎉</span><span>答：原来篮子里有 <strong>12个</strong> 苹果！</span></div>'
+      + '</div>';
+  }
+
+  function viewCheck() {
+    return ''
+      + '<div class="al-stage-in">'
+      + '  <span class="al-kicker al-kicker-green">回头检查</span>'
+      + '  <h3 class="al-title3">顺着故事，再<span class="al-hl-green">正着看一遍</span></h3>'
+      + '  <div class="al-viz">'
+      + '    <div class="al-viz-head"><span class="al-viz-dot al-dot-green"></span><span>原来的12个苹果，后来去了哪里？</span></div>'
+      + '    <div class="al-halves">'
+      + '      <div class="al-half al-half-blue">'
+      + '        <div class="al-box-label">小明拿走的一半</div>'
+      +         tokens(['blue', 'blue', 'blue', 'blue', 'blue', 'blue'])
+      + '        <div class="al-box-count">拿走 <strong>6</strong> 个</div>'
+      + '      </div>'
+      + '      <div class="al-eqmark" aria-hidden="true">=</div>'
+      + '      <div class="al-half al-half-final">'
+      + '        <div class="al-box-label">小明留下的另一半</div>'
+      +         tokens(['orange', 'orange', 'orange', 'extra', 'green', 'green'])
+      + '        <div class="al-box-count">小红拿走 <b>4</b> 个，还剩 <strong>2</strong> 个</div>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-checks">'
+      + '    <div class="al-check al-check-blue">'
+      + '      <div class="al-check-title"><span class="al-check-dot"></span><span>小明拿走一半</span></div>'
+      + '      <div class="al-check-eq">12 − 6 = 6<span>个</span></div>'
+      + '      <p>原来的12个，拿走6个，还剩6个。</p>'
+      + '    </div>'
+      + '    <div class="al-check al-check-orange">'
+      + '      <div class="al-check-title"><span class="al-check-dot"></span><span>小红拿走一半多1个</span></div>'
+      + '      <div class="al-check-eq">3 + 1 = 4<span>个</span></div>'
+      + '      <p>剩下6个的一半是3个，再多拿1个，一共4个。</p>'
+      + '    </div>'
+      + '    <div class="al-check al-check-green">'
+      + '      <div class="al-check-title"><span class="al-check-dot"></span><span>最后数一数</span></div>'
+      + '      <div class="al-check-eq">6 − 4 = 2<span>个</span></div>'
+      + '      <p>真的剩下2个，和题目一模一样！</p>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="al-result al-result-final"><span class="al-result-icon" aria-hidden="true">✓</span><span>答：原来篮子里有 <strong>12个</strong> 苹果。</span></div>'
+      + '</div>';
+  }
+
+  var views = [viewStart, viewUndoHong, viewUndoMing, viewCheck];
+  var nextLabels = [
+    '倒推第一步 <span aria-hidden="true">→</span>',
+    '倒推第二步 <span aria-hidden="true">→</span>',
+    '最后检查一下 <span aria-hidden="true">✓</span>',
+    '再讲一遍 <span aria-hidden="true">↺</span>'
+  ];
+  var nextAria = ['开始倒推第一步', '继续倒推第二步', '回头检查答案', '从第一步重新讲一遍'];
+
+  function render() {
+    stage.innerHTML = views[current]();
+    tabs.forEach(function (tab, index) {
+      if (index === current) { tab.setAttribute('aria-current', 'step'); }
+      else { tab.removeAttribute('aria-current'); }
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.innerHTML = nextLabels[current];
+    nextBtn.setAttribute('aria-label', nextAria[current]);
+    counter.textContent = (current + 1) + ' / ' + tabs.length;
+  }
+
+  prevBtn.addEventListener('click', function () {
+    if (current > 0) { current -= 1; render(); }
+  });
+  nextBtn.addEventListener('click', function () {
+    current = current === views.length - 1 ? 0 : current + 1;
+    render();
+  });
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { current = index; render(); });
+  });
+
+  render();
+})();
+</script>
+</div>
+</body>
+</html>
